@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaos Anime Multiverse — Hoàng Nhàn + Putin + CatWeird + Stars</title>
+<style>
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#05070a;overflow:hidden;color:#e6eef8}
+header{padding:12px;text-align:center;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px)}
+header h1{margin:0;font-size:18px}
+canvas{display:block}
+.overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.95),rgba(2,6,23,0.9));padding:18px;display:none;overflow:auto}
+.panel{max-width:880px;margin:14px auto;background:linear-gradient(180deg,#071226,#08142a);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6);}
+.panel h2{margin:4px 0 10px 0}
+.chars{display:flex;gap:12px;flex-wrap:wrap}
+.char{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;min-width:140px;text-align:center}
+.btn{display:inline-block;padding:10px 12px;border-radius:10px;border:0;background:#60a5fa;color:#04202a;font-weight:700;cursor:pointer;margin:6px;transition:all 0.2s ease-in-out}
+.btn:hover{transform:scale(1.1);box-shadow:0 0 12px #60a5fa}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#60a5fa}
+#actionLog{height:200px;overflow:auto;background:rgba(0,0,0,0.45);border-radius:8px;padding:10px;font-family:monospace;color:#cfe9ff;margin-top:12px}
+.small{font-size:13px;opacity:.8}
+.back{margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>🌌 Chaos Anime Multiverse — Hoàng Nhàn + Putin + CatWeird + Stars</h1></header>
+<canvas id="universe"></canvas>
+
+<div class="overlay" id="hoangNhanPortal">
+  <div class="panel">
+    <h2>🌀 Khu vực đi tu Hoàng Nhàn</h2>
+    <div class="chars">
+      <div class="char"><strong>Hoàng Nhàn</strong><div class="small">Tham gia các khu vực đi tu</div></div>
+      <div class="char"><strong>Dương</strong><div class="small">Lưỡi thần liếm chùa 😝</div></div>
+      <div class="char"><strong>Anh Minh</strong><div class="small">Ngủ và đeo mặt nạ 😎</div></div>
+      <div class="char"><strong>Putin</strong><div class="small">Node Russia 🌐</div></div>
+      <div class="char"><strong>CatWeird</strong><div class="small">Liếm phao câu khủng long 🐱🦖</div></div>
+      <div class="char"><strong>Central Hub</strong><div class="small">Nơi hội tụ năng lượng</div></div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="btn" onclick="hnArea('solve','Khu vực lớp học đi tu','#60a5fa')">🧠 Giải LeetCode</button>
+      <button class="btn" onclick="hnArea('edit','Khu vực chỉnh sửa sáng tạo','#f59e0b')">🎬 Edit CapCut</button>
+      <button class="btn" onclick="hnArea('lick','Dương liếm ngôi chùa','#a78bfa')">🥢 Liếm chua & siêu khắm</button>
+      <button class="btn" onclick="hnArea('run','Sân điền kinh đi tu','#34d399')">🏃‍♂️ Chạy điền kinh</button>
+      <button class="btn" onclick="hnLight()">🔦 Chiếu đèn pin vào Anh Minh</button>
+      <button class="btn" onclick="hnArea('putin','Node Putin','#ef4444')">🇷🇺 Putin spawn</button>
+      <button class="btn" onclick="hnArea('cat','CatWeird liếm phao','#f472b6')">🐱🦖 CatWeird action</button>
+    </div>
+
+    <h3>Lịch sử hành động</h3>
+    <div id="actionLog"></div>
+    <div class="back"><button class="btn ghost" onclick="backToUniverse()">⬅️ Quay lại Multiverse</button></div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('universe');
+const ctx=canvas.getContext('2d');
+function fit(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+fit(); window.addEventListener('resize',()=>{fit(); draw();});
+
+let nodes=[
+  {id:'hoang', x:600, y:250, label:'Hoàng Nhàn', color:'#10b981', auraPhase:0},
+  {id:'hub', x:window.innerWidth/2, y:window.innerHeight/2, label:'Central Hub', color:'#facc15', auraPhase:0},
+  {id:'putin', x:300, y:500, label:'Putin', color:'#ef4444', auraPhase:0},
+  {id:'cat', x:900, y:500, label:'CatWeird', color:'#f472b6', auraPhase:0}
+];
+let trails=[];
+let particles=[];
+let stars=[];
+for(let i=0;i<200;i++){stars.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*1.5,color:'#fff',phase:Math.random()*Math.PI*2})}
+
+function drawStars(){
+  stars.forEach(s=>{
+    s.y+=0.2; s.x+=Math.sin(s.phase)*0.1; s.phase+=0.01;
+    if(s.y>canvas.height) s.y=0;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=s.color; ctx.fill();
+  });
+}
+
+function drawNodes(){
+  nodes.forEach(n=>{
+    n.auraPhase+=0.05;
+    let auraSize=28+Math.sin(n.auraPhase*3)*8;
+    ctx.beginPath(); ctx.arc(n.x,n.y,auraSize,0,Math.PI*2); ctx.fillStyle=n.color; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='13px Arial'; ctx.textAlign='center'; ctx.fillText(n.label,n.x,n.y+46);
+  });
+}
+
+function drawTrails(){
+  trails.forEach(t=>{
+    const from=nodes.find(n=>n.id===t.from); const to=nodes.find(n=>n.id===t.to);
+    if(!from||!to) return;
+    const dx=to.x-from.x; const dy=to.y-from.y; const steps=50;
+    ctx.beginPath();
+    for(let i=0;i<=steps;i++){
+      let px=from.x + dx*i/steps;
+      let py=from.y + dy*i/steps + Math.sin(i/5+t.offset||0)*10 + Math.tan(i/30)*3;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.strokeStyle=t.color; ctx.lineWidth=3; ctx.globalAlpha=0.9; ctx.stroke(); ctx.globalAlpha=1;
+    const mx=(from.x+to.x)/2,my=(from.y+to.y)/2;
+    particles.push({x:mx,y:my,r:2,color:t.color,life:30});
+  });
+}
+
+function drawParticles(){
+  for(let i=particles.length-1;i>=0;i--){
+    let p=particles[i];
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill();
+    p.life--; p.r*=0.95;
+    if(p.life<=0) particles.splice(i,1);
+  }
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawStars();
+    drawTrails();
+    drawNodes();
+    drawParticles();
+    requestAnimationFrame(draw);
+    }
+draw();
+function addTrail(from,to,color){
+  trails.push({from,to,color,offset:Math.random()*Math.PI*2});
+  setTimeout(()=>{trails.shift();},2000);
+}
+function hnArea(action,desc,color){
+  addTrail('hub','hoang',color);
+  logAction(`Hoàng Nhàn đi vào khu vực: ${desc}`);
+}
+function hnLight(){
+  logAction('Hoàng Nhàn chiếu đèn pin vào Anh Minh');
+}
+function backToUniverse(){
+  document.getElementById('hoangNhanPortal').style.display='none';
+}
+function logAction(msg){
+  const log=document.getElementById('actionLog');
+  const time=new Date().toLocaleTimeString();
+  log.innerHTML=`[${time}] ${msg}<br>`+log.innerHTML;
+}
+document.getElementById('hoangNhanPortal').style.display='block';
+
+</script>
+</body>
+</html>

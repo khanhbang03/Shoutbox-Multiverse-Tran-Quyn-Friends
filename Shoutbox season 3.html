@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoutbox of Legends</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(45deg, #f9d423, #ff4e50);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 20px;
+      font-size: 2em;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px black;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 20px;
+    }
+    .shoutbox, .cryroom {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+      padding: 20px;
+      margin: 15px;
+      flex: 1 1 400px;
+      max-width: 45%;
+    }
+    h2 {
+      text-align: center;
+      color: #ff4e50;
+    }
+    .shout {
+      font-size: 1.2em;
+      margin: 10px 0;
+      padding: 10px;
+      background: #f1f1f1;
+      border-radius: 10px;
+      animation: pop 0.3s ease;
+      cursor: pointer;
+    }
+    @keyframes pop {
+      0% {transform: scale(0.7); opacity: 0;}
+      100% {transform: scale(1); opacity: 1;}
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4e50;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #e63c3c;
+    }
+  </style>
+</head>
+<body>
+  <header>Shoutbox of Tran Do Quyen, Nguyen Manh Hung & Friends</header>
+
+  <div class="container">
+    <div class="shoutbox" id="mainShoutbox">
+      <h2>Shoutbox</h2>
+      <div id="shouts"></div>
+      <button onclick="playShouts()">▶ Play</button>
+      <button onclick="pauseShouts()">⏸ Pause</button>
+      <button onclick="randomShout()">🔀 Random</button>
+    </div>
+
+    <div class="cryroom" id="cryRoom">
+      <h2>Cry Room</h2>
+      <div id="cries"></div>
+      <button onclick="addCry()">😭 Cry More</button>
+    </div>
+  </div>
+
+  <script>
+    const shouts = [
+      "Awww...", "Ăn cá", "Ăn bánh trung thu", "Tìm buýt", "Tìm áo", "Tìm nhà", 
+      "Hello world", 
+      "Mong cho Nguyen Manh Hung sướng hơn khoảnh khắc sướng nhất của Trần Đỗ Queen", 
+      "Mong cho Trần Đỗ Queen sướng hơn khoảnh khắc sướng nhất của Nguyen Manh Hung", 
+      "Sau đó cả 2 người lại tiếp tục mong như thế cho cả dòng họ xong ra bãi biển ăn bánh nướng bánh mì kẹp thịt, kẹo dẻo", 
+      "Where are you now???", 
+      "Mrudav Prashant Mehta", 
+      "1+1=3", 
+      "Tran Duc Manh is eating food 🍜🥖🍖 and being laughed at by Dung Ngo Tuan, Pham Hoang Hai, Nguyen Khanh Bang, Nguyen Minh Tung, and Pham Duc Minh 😂🤣", 
+      "(≧▽≦) 😂🔥🌸🤯🎶✨", "(╯°□°）╯︵ ┻━┻", "(｡♥‿♥｡)", "😂🔥🌸🤯🎶✨", "(づ｡◕‿‿◕｡)づ" 
+    ];
+
+    let shoutIndex = 0;
+    let interval;
+
+    function displayShout(text) {
+      const div = document.createElement('div');
+      div.className = 'shout';
+      div.innerText = text;
+      div.onclick = () => alert("Echo: " + text);
+      document.getElementById('shouts').prepend(div);
+    }
+
+    function playShouts() {
+      pauseShouts();
+      interval = setInterval(() => {
+        displayShout(shouts[shoutIndex]);
+        shoutIndex = (shoutIndex + 1) % shouts.length;
+      }, 1500);
+    }
+
+    function pauseShouts() {
+      clearInterval(interval);
+    }
+
+    function randomShout() {
+      const randomIndex = Math.floor(Math.random() * shouts.length);
+      displayShout(shouts[randomIndex]);
+    }
+
+    function addCry() {
+      const cryMessages = [
+        "😭 Dung Ngo Tuan is crying loudly...", 
+        "😭 Pham Hoang Hai cries with emotion...", 
+        "😭 Nguyen Khanh Bang tears up...", 
+        "😭 Nguyen Minh Tung is crying...", 
+        "😭 Pham Duc Minh can't hold back tears..."
+      ];
+      const randomCry = cryMessages[Math.floor(Math.random() * cryMessages.length)];
+      const div = document.createElement('div');
+      div.className = 'shout';
+      div.innerText = randomCry;
+      document.getElementById('cries').prepend(div);
+    }
+  </script>
+</body>
+</html>

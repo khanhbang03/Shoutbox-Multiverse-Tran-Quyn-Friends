@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chùa Hà — Mini Site (Phiên bản vui nhộn)</title>
+  <style>
+    :root{
+      --bg:#071023; --card:#0b1220; --accent:#60a5fa; --muted:#94a3b8;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#041028,var(--bg));color:#e6eef8;min-height:100vh;padding:20px;}
+    .container{max-width:1100px;margin:0 auto;}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    h1{margin:0;font-size:1.4rem}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), var(--card));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);cursor:pointer;background:rgba(255,255,255,0.02)}
+    .accent{background:linear-gradient(90deg,#2563eb,#60a5fa);color:#032035;font-weight:700}
+    .warn{background:linear-gradient(90deg,#f97316,#fb923c);color:#1a0b00;font-weight:700}
+    .note{color:var(--muted);font-size:0.95rem;margin-top:8px}
+    /* Cat running */
+    .arena{position:relative;height:120px;background:linear-gradient(180deg,#041e2f,#071022);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .cat{position:absolute;width:64px;height:64px;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .2s linear}
+    .cat img{width:100%;height:100%}
+    .orbit{position:absolute;inset:8px;border-radius:50%;pointer-events:none}
+    .running{animation:spin 6s linear infinite}
+    @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    /* Fish tank */
+    .tank{position:relative;height:140px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg,#0b3b52,#033244);overflow:hidden}
+    .fish{position:absolute;width:56px;height:32px;transition:transform .8s linear}
+    /* Doraemon donut */
+    .doraemon{display:flex;align-items:center;gap:12px}
+    .donut{width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#f7a4a4,#f36);display:grid;place-items:center;font-weight:800}
+    .eaten{opacity:0.25;transform:scale(.9)}
+    /* Counters */
+    .counter{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .progress{height:10px;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden;width:140px}
+    .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#7dd3fc)}
+    /* Maze viz */
+    .maze{display:grid;gap:4px;background:linear-gradient(180deg,#041426,#051628);padding:8px;border-radius:8px}
+    .cell{width:34px;height:34px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,0.02);font-size:12px;color:var(--muted)}
+    .cell.wall{background:#18324a}
+    .cell.visited{background:linear-gradient(90deg,#60a5fa,#8be0ff);color:#032035;font-weight:700}
+    .cell.path{background:linear-gradient(90deg,#f59e0b,#fb923c);color:#1a0b00}
+    footer{margin-top:14px;color:var(--muted);text-align:center}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tìm hiểu về Chùa Hà — Phiên bản vui nhộn</h1>
+        <div class="note">Các tính năng tương tác: đếm, bể cá, mèo chạy vòng, Doraemon ăn bánh rán, và minh hoạ DFS/BFS trên mô hình giả tưởng.</div>
+      </div>
+      <div class="note">Phiên bản an toàn — không có nội dung nhạy cảm liên quan người thật.</div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <div class="card">
+          <h3>Tính năng tương tác</h3>
+          <div class="buttons">
+            <button class="btn accent" id="btnKiss">Búng môi (tăng đếm)</button>
+            <button class="btn accent" id="btnSquat">Squat (tăng đếm)</button>
+            <button class="btn" id="btnResetCounts">Reset đếm</button>
+            <button class="btn" id="btnToggleCat">Cho mèo chạy vòng</button>
+            <button class="btn" id="btnSpawnFish">Nuôi thêm cá</button>
+            <button class="btn" id="btnDora">Doraemon ăn bánh rán</button>
+            <button class="btn warn" id="btnMazeDFS">Khám phá (DFS) — mô hình robot</button>
+            <button class="btn" id="btnMazeBFS">Khám phá (BFS) — mê cung</button>
+          </div>
+
+          <div class="note" style="margin-top:10px">Tất cả hành vi là mô phỏng/hoạt hình và không liên quan tới người thật.</div>
+
+          <div style="margin-top:12px">
+            <div><strong>Đếm búng môi:</strong> <span id="kissCount">0</span></div>
+            <div class="counter">
+              <div class="progress"><i id="kissBar"></i></div>
+              <div class="note" id="kissRate">0%</div>
+            </div>
+
+            <div style="margin-top:8px"><strong>Đếm squat:</strong> <span id="squatCount">0</span></div>
+            <div class="counter">
+              <div class="progress"><i id="squatBar"></i></div>
+              <div class="note" id="squatRate">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Bể cá (nhật ký nuôi cá)</h3>
+          <div class="tank" id="tankArea">
+            <!-- fish appended here -->
+          </div>
+          <div class="note" style="margin-top:8px">Nhấn "Nuôi thêm cá" để thêm cá bơi ngẫu nhiên.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Mèo chạy vòng tròn</h3>
+          <div class="arena" id="arena">
+            <svg class="orbit" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">
+              <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,0.02)"></circle>
+            </svg>
+            <div id="cat" class="cat">
+              <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><circle cx='64' cy='64' r='60' fill='%23ffd966'/><text x='50%' y='55%' font-size='20' text-anchor='middle' fill='%23000'>🐱</text></svg>"/>
+            </div>
+          </div>
+          <div class="note" style="margin-top:8px">Bật/chặn chạy để xem mèo chạy vòng.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Doraemon & bánh rán</h3>
+          <div class="doraemon">
+            <div id="doraFace">🤖 Doraemon</div>
+            <div id="donut" class="donut">●</div>
+            <div style="margin-left:auto">
+              <button class="btn small" id="feedDora">Cho ăn</button>
+            </div>
+          </div>
+          <div class="note" id="doraNote" style="margin-top:8px">Doraemon chưa ăn bánh rán.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Minh hoạ DFS/BFS — Khám phá mô hình giả tưởng</h3>
+          <div class="note">Thuật toán sẽ khám phá một lưới giả tưởng (một robot/mê cung), tô màu các ô đã duyệt. Không phải cơ thể người.</div>
+          <div style="margin-top:10px">
+            <div id="maze" class="maze" style="grid-template-columns: repeat(10, 34px)"></div>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+              <button class="btn small" id="resetMaze">Reset</button>
+              <div class="note" id="mazeInfo">Kích thước: 10 x 6 (mặc định)</div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="card">
+          <h3>Quick info</h3>
+          <div class="note">Tính năng mô phỏng vui nhộn, an toàn. Mình đã loại bỏ các nội dung nhạy cảm và chuyển sang nhân vật/hình ảnh giả tưởng.</div>
+          <div style="margin-top:10px">
+            <strong>Trạng thái:</strong> <span id="status">Hoạt động</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Ghi chú kỹ thuật</h3>
+          <div class="note">
+            • Counters dùng JS. <br>
+            • Bể cá: fish di chuyển ngẫu nhiên bằng JS/CSS. <br>
+            • Mê cung: DFS/BFS minh hoạ trên grid, tô visited/path.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>© Demo vui — Phiên bản an toàn</footer>
+  </div>
+
+  <script>
+    // --- Counters: búng môi & squat (safe, gamified) ---
+    let kiss = 0, squat = 0;
+    const kissCount = document.getElementById('kissCount');
+    const squatCount = document.getElementById('squatCount');
+    const kissBar = document.getElementById('kissBar');
+    const squatBar = document.getElementById('squatBar');
+    const kissRate = document.getElementById('kissRate');
+    const squatRate = document.getElementById('squatRate');
+
+    function updateBars(){
+      const k = Math.min(kiss, 100);
+      const s = Math.min(squat, 100);
+      kissBar.style.width = k + '%';
+      squatBar.style.width = s + '%';
+      kissRate.textContent = k + '%';
+      squatRate.textContent = s + '%';
+    }
+
+    document.getElementById('btnKiss').addEventListener('click', ()=>{
+      // add random 1-5 to simulate many quick taps
+      const delta = Math.floor(Math.random()*5)+1;
+      kiss += delta;
+      kissCount.textContent = kiss;
+      updateBars();
+    });
+
+    document.getElementById('btnSquat').addEventListener('click', ()=>{
+      const delta = Math.floor(Math.random()*10)+1;
+      squat += delta;
+      squatCount.textContent = squat;
+      updateBars();
+    });
+
+    document.getElementById('btnResetCounts').addEventListener('click', ()=>{
+      kiss = 0; squat = 0;
+      kissCount.textContent = '0'; squatCount.textContent = '0';
+      updateBars();
+    });
+
+    // --- Cat running on orbit ---
+    const cat = document.getElementById('cat');
+    let catRunning = false;
+    let catAnimId = null;
+    const arena = document.getElementById('arena');
+
+    function toggleCat(){
+      catRunning = !catRunning;
+      if(catRunning){
+        cat.classList.add('running');
+        cat.style.transformOrigin = '50% 50%';
+        cat.setAttribute('aria-label','Mèo đang chạy');
+      } else {
+        cat.classList.remove('running');
+      }
+    }
+    document.getElementById('btnToggleCat').addEventListener('click', toggleCat);
+
+    // --- Fish tank: spawn fish that swim randomly ---
+    const tank = document.getElementById('tankArea');
+    let fishId = 0;
+    function spawnFish(){
+      const f = document.createElement('div');
+      f.className = 'fish';
+      f.id = 'fish'+(fishId++);
+      // random position
+      const top = Math.random()*60 + 10;
+      const left = Math.random()*70 + 5;
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      f.style.top = top + 'px';
+      f.style.left = left + '%';
+      f.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 64 32" xmlns="http://www.w3.org/2000/svg"><g><ellipse cx="28" cy="16" rx="18" ry="12" fill="%23ffd66b"/><polygon points="46,16 62,8 62,24" fill="%23ff9f43"/></g></svg>`;
+      tank.appendChild(f);
+      animateFish(f, dir);
+    }
+
+    function animateFish(el, dir){
+      // swim in a loop
+      let left = parseFloat(el.style.left);
+      function step(){
+        left += dir * (Math.random()*0.8 + 0.4);
+        if(left < 0) left = 100;
+        if(left > 100) left = 0;
+        el.style.left = left + '%';
+        el.style.transform = (dir===-1) ? 'scaleX(-1)' : 'scaleX(1)';
+        // random vertical bob
+        const top = 10 + Math.sin(Date.now()/400 + Math.random())*30;
+        el.style.top = top + 'px';
+        el._timeout = setTimeout(step, Math.random()*800 + 300);
+      }
+      step();
+      // remove after a while (optional)
+      el._life = setTimeout(()=> {
+        clearTimeout(el._timeout);
+        el.remove();
+      }, 30000); // fish lives 30s
+    }
+
+    document.getElementById('btnSpawnFish').addEventListener('click', spawnFish);
+
+    // Spawn a couple initially
+    spawnFish(); spawnFish();
+
+    // --- Doraemon eat donut ---
+    const donut = document.getElementById('donut');
+    const doraNote = document.getElementById('doraNote');
+    let eaten = false;
+    document.getElementById('feedDora').addEventListener('click', ()=>{
+      if(eaten){
+        donut.classList.remove('eaten');
+        doraNote.textContent = 'Doraemon đã được cho ăn lại!';
+        eaten = false;
+      } else {
+        donut.classList.add('eaten');
+        doraNote.textContent = 'Doraemon ăn bánh rán — ngon quá!';
+        eaten = true;
+      }
+    });
+
+    // --- Maze / grid for DFS & BFS visualization ---
+    const mazeEl = document.getElementById('maze');
+    let rows = 6, cols = 10;
+    function createMaze(){
+      mazeEl.innerHTML = '';
+      mazeEl.style.gridTemplateColumns = `repeat(${cols}, 34px)`;
+      for(let r=0;r<rows;r++){
+        for(let c=0;c<cols;c++){
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.r = r; cell.dataset.c = c;
+          // randomly make some walls
+          if(Math.random() < 0.18) cell.classList.add('wall');
+          cell.textContent = '';
+          mazeEl.appendChild(cell);
+        }
+      }
+      // ensure start & end are free
+      mazeEl.children[0].classList.remove('wall');
+      mazeEl.children[rows*cols-1].classList.remove('wall');
+      document.getElementById('mazeInfo').textContent = `Kích thước: ${cols} x ${rows}`;
+      // reset
+    }
+    createMaze();
+
+    function neighbors(r,c){
+      const n = [];
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      for(const [dr,dc] of dirs){
+        const nr=r+dr, nc=c+dc;
+        if(nr<0||nr>=rows||nc<0||nc>=cols) continue;
+        const idx = nr*cols + nc;
+        const cell = mazeEl.children[idx];
+        if(cell.classList.contains('wall')) continue;
+        n.push([nr,nc]);
+      }
+      return n;
+    }
+
+    async function visualizeVisited(list, path){
+      // clear
+      for(const cell of mazeEl.children){ cell.classList.remove('visited','path'); }
+      // visited
+      for(const [r,c] of list){
+        const idx = r*cols + c;
+        mazeEl.children[idx].classList.add('visited');
+        await new Promise(res=>setTimeout(res, 40));
+      }
+      // path
+      for(const [r,c] of path){
+        const idx = r*cols + c;
+        mazeEl.children[idx].classList.add('path');
+        await new Promise(res=>setTimeout(res, 60));
+      }
+    }
+
+    function arrayEquals(a,b){ return a[0]===b[0] && a[1]===b[1]; }
+
+    async function runDFS(){
+      // treat grid cells; start at (0,0), goal at (rows-1,cols-1)
+      const start=[0,0], goal=[rows-1,cols-1];
+      const visitedSet = new Set();
+      const visitedOrder = [];
+      const parent = {};
+      let found=false;
+
+      function key(p){return p[0]+','+p[1];}
+      async function dfs(p){
+        if(found) return;
+        const k = key(p);
+        if(visitedSet.has(k)) return;
+        visitedSet.add(k); visitedOrder.push(p.slice());
+        if(arrayEquals(p,goal)){ found=true; return; }
+        for(const nb of neighbors(p[0],p[1])){
+          if(found) break;
+          parent[key(nb)] = k;
+          await dfs(nb);
+        }
+      }
+
+      // ensure start/goal not walls
+      mazeEl.children[0].classList.remove('wall');
+      mazeEl.children[rows*cols-1].classList.remove('wall');
+
+      await dfs(start);
+
+      // reconstruct path
+      let path=[];
+      if(found){
+        let cur = key(goal);
+        while(cur && cur !== key(start)){
+          const parts = cur.split(',').map(Number);
+          path.unshift(parts);
+          cur = parent[cur];
+        }
+        path.unshift(start);
+      }
+      await visualizeVisited(visitedOrder, path);
+    }
+
+    async function runBFS(){
+      const start=[0,0], goal=[rows-1,cols-1];
+      const q = [];
+      const visitedSet = new Set();
+      const parent = {};
+      const order = [];
+      function k(p){return p[0]+','+p[1];}
+      q.push(start); visitedSet.add(k(start));
+      order.push(start.slice());
+      let found=false;
+      while(q.length){
+        const cur = q.shift();
+        if(k(cur)===k(goal)){ found=true; break; }
+        for(const nb of neighbors(cur[0],cur[1])){
+          if(visitedSet.has(k(nb))) continue;
+          visitedSet.add(k(nb));
+          parent[k(nb)] = k(cur);
+          q.push(nb);
+          order.push(nb.slice());
+        }
+      }
+      let path=[];
+      if(visitedSet.has(k(goal))){
+        let cur = k(goal);
+        while(cur && cur !== k(start)){
+          const parts = cur.split(',').map(Number);
+          path.unshift(parts);
+          cur = parent[cur];
+        }
+        path.unshift(start);
+      }
+      await visualizeVisited(order, path);
+    }
+
+    document.getElementById('btnMazeDFS').addEventListener('click', runDFS);
+    document.getElementById('btnMazeBFS').addEventListener('click', runBFS);
+    document.getElementById('resetMaze').addEventListener('click', createMaze);
+
+  </script>
+</body>
+</html>

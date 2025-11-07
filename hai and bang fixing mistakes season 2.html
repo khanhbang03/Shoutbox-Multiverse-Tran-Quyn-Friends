@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relaxing Fixing Mistakes</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box;}
+  body {
+    font-family: 'Arial', sans-serif;
+    overflow-x: hidden;
+    color: #333;
+    transition: background 2s;
+    height: 100vh;
+  }
+
+  .scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100vh;
+    position: relative;
+  }
+
+  h1 { font-size: 3em; margin-bottom: 10px; text-shadow: 2px 2px 4px #fff; }
+  p { font-size: 1.5em; margin-bottom: 20px; }
+
+  .characters {
+    display: flex;
+    gap: 50px;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .character {
+    width: 150px;
+    text-align: center;
+    transition: transform 0.5s ease-in-out;
+    cursor: pointer;
+  }
+
+  .character img {
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  }
+
+  .character:hover { transform: translateY(-10px) scale(1.05); }
+
+  .burger {
+    width: 120px;
+    cursor: pointer;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .city {
+    position: absolute;
+    top: 10%;
+    width: 200px;
+    opacity: 0.6;
+    transition: all 2s ease;
+  }
+
+  .tokyo { left: 5%; }
+  .cairo { right: 5%; }
+
+  .cloud { position: absolute; width: 200px; opacity: 0.3; animation: floatClouds linear infinite; }
+  .cloud img { width: 100%; }
+  .cloud:nth-child(1){animation-duration:50s; left:-250px; top:50px;}
+  .cloud:nth-child(2){animation-duration:70s; left:-300px; top:150px;}
+  .cloud:nth-child(3){animation-duration:90s; left:-350px; top:250px;}
+
+  @keyframes floatClouds {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(150vw); }
+  }
+
+  button {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    border: none;
+    border-radius: 15px;
+    background: #ffb347;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin: 5px;
+  }
+
+  button:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+
+  .story-buttons { margin-top: 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <h1>Relaxing Fixing Mistakes</h1>
+  <p>Pham Hoang Hai & Nguyễn Khánh Bằng after eating burgers by Cô Chinh & Nguyễn Phương Anh in Tokyo & Cairo</p>
+
+  <div class="characters">
+    <div class="character" id="hai">
+      <img src="./burger.jpg" alt="Pham Hoang Hai">
+      <p>Pham Hoang Hai</p>
+    </div>
+    <img src="./burger.jpg" alt="Burger" class="burger" id="burger">
+    <div class="character" id="bang">
+      <img src="./burger.jpg" alt="Nguyen Khanh Bang">
+      <p>Nguyễn Khánh Bằng</p>
+    </div>
+  </div>
+
+  <img src="./burger.jpg" class="city tokyo" alt="Tokyo">
+  <img src="./cloud.jpg" class="city cairo" alt="Cairo">
+
+  <div class="cloud"><img src="./cloud.jpg"></div>
+  <div class="cloud"><img src="./cloud.jpg"></div>
+  <div class="cloud"><img src="./ChatGPT Image Sep 25, 2025, 01_48_23 PM.png"></div>
+
+  <button id="cycleButton">Toggle Day/Night</button>
+  <button id="eatBurger">Eat Burger!</button>
+
+  <div class="story-buttons hidden" id="story">
+    <p>Choose how they fix mistakes:</p>
+    <button onclick="chooseStory('Apologize')">Apologize to Cô Chinh & Nguyễn Phương Anh</button>
+    <button onclick="chooseStory('Clean up')">Clean up the mess</button>
+    <button onclick="chooseStory('Make tea')">Make tea & relax</button>
+  </div>
+</div>
+
+<audio id="citySounds" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+<audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"></audio>
+
+<script>
+let isDay = true;
+const body = document.body;
+const citySounds = document.getElementById('citySounds');
+const bgMusic = document.getElementById('bgMusic');
+const story = document.getElementById('story');
+
+document.getElementById('cycleButton').addEventListener('click', () => {
+  if(isDay){
+    body.style.background = 'linear-gradient(to bottom, #0d1b2a, #1b263b)'; // Night
+  } else {
+    body.style.background = 'linear-gradient(to bottom, #a1c4fd, #c2e9fb)'; // Day
+  }
+  isDay = !isDay;
+});
+
+document.getElementById('eatBurger').addEventListener('click', () => {
+  const burger = document.getElementById('burger');
+  burger.style.transform = 'translateY(30px) rotate(20deg)'; // "Oops" effect
+  setTimeout(()=>{ burger.style.transform = ''; }, 800);
+  story.classList.remove('hidden');
+  citySounds.play();
+  bgMusic.play();
+});
+
+function chooseStory(choice){
+  alert(`You chose to: ${choice}. Pham Hoang Hai & Nguyễn Khánh Bằng are fixing their mistakes!`);
+}
+</script>
+
+</body>
+</html>

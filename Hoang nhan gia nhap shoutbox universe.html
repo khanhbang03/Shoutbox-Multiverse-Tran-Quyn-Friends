@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cosmic Multiverse Network — Extended</title>
+<style>
+  :root{--bg:#05070a;--card:#0f1724;--accent:#60a5fa}
+  body{margin:0;font-family:Inter, Arial, sans-serif;background:linear-gradient(180deg,#03041a,#07192e);color:#e6eef8;overflow:hidden}
+  header{padding:12px;text-align:center;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px)}
+  header h1{margin:0;font-size:18px}
+  canvas{display:block}
+  /* overlays */
+  .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.95),rgba(2,6,23,0.9));padding:18px;display:none;overflow:auto}
+  .panel{max-width:880px;margin:14px auto;background:linear-gradient(180deg,#071226, #08142a);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6);}
+  .panel h2{margin:4px 0 10px 0}
+  .chars{display:flex;gap:12px;flex-wrap:wrap}
+  .char{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;min-width:160px}
+  .btn{display:inline-block;padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#04202a;font-weight:700;cursor:pointer;margin:6px}
+  .ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--accent)}
+  #actionLog{height:180px;overflow:auto;background:rgba(255,255,255,0.02);border-radius:8px;padding:10px;font-family:monospace}
+  .small{font-size:13px;opacity:.8}
+  .back{margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>🌌 Cosmic Multiverse Network — Extended</h1></header>
+<canvas id="universe"></canvas>
+
+<!-- Existing overlays: DoQuyen / Battle (kept for continuity) -->
+<div class="overlay" id="doquyenGame">
+  <div class="panel">
+    <h2>⚔️ Trần Đỗ Quyên Quest</h2>
+    <div class="chars">
+      <div class="char"><strong>Trần Đỗ Quyên</strong><div id="dqStatus" class="small">Phòng thủ: 10 | Kháng: 5 | Thức ăn mèo: 0</div></div>
+      <div class="char"><strong>Đồng minh</strong><div class="small">Nhà sư • Bà đồng • Chó Thảo Vi • Nhà phong thủy</div></div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" onclick="buyStone()">Mua đá phong thủy 🪨</button>
+      <button class="btn" onclick="buyArmor()">Mua áo giáp 🛡️</button>
+      <button class="btn" onclick="feedCats()">Mua đồ ăn cho 10 con mèo 🐱</button>
+    </div>
+    <div class="back"><button class="btn ghost" onclick="backToUniverse()">⬅️ Quay lại Multiverse</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="battleScene">
+  <div class="panel">
+    <h2>🔥 Epic Battle: Quạt vs Kiếm</h2>
+    <div class="chars">
+      <div class="char"><strong>Nguyễn Khánh Bằng</strong><div class="small">Debuff: Đau người</div></div>
+      <div class="char"><strong>Trần Đỗ Quyên</strong><div class="small">Kỹ năng: Thương xót</div></div>
+      <div class="char"><strong>Nguyễn Đức Thiện</strong><div class="small">Vũ khí: Quạt khổng lồ</div></div>
+      <div class="char"><strong>Shanks (tóc đỏ)</strong><div class="small">Kiếm thần ⚔️</div></div>
+      <div class="char"><strong>Trần Khôi Nguyên</strong><div class="small">Chiêu: Lưỡi hàn</div></div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" onclick="actionHeal()">💖 Quyên heal Bang</button>
+      <button class="btn" onclick="actionFan()">🌪️ Thiện dùng Quạt</button>
+      <button class="btn" onclick="actionSword()">⚔️ Shanks chém Quạt</button>
+      <button class="btn" onclick="actionTongue()">👅 Khôi Nguyên hàn Quạt</button>
+    </div>
+    <div id="log" style="margin-top:12px;height:220px;overflow:auto;background:rgba(0,0,0,0.45);padding:10px;border-radius:8px;font-family:monospace;color:#cfe9ff"></div>
+    <div class="back"><button class="btn ghost" onclick="backToUniverse()">⬅️ Quay lại Multiverse</button></div>
+  </div>
+</div>
+
+<!-- NEW: Hoàng Nhàn Portal overlay -->
+<div class="overlay" id="hoangNhanPortal">
+  <div class="panel">
+    <h2>🌀 Portal: Hoàng Nhàn</h2>
+    <p class="small">Hoàng Nhàn có thể: <strong>giải LeetCode</strong>, <strong>edit CapCut</strong>, <strong>liếm kimchi</strong>, và <strong>chạy điền kinh</strong>. Mỗi hành động tạo 1 đường kết nối vĩnh viễn lên Hub (cosmic trail).</p>
+
+    <div class="chars" style="margin-top:8px">
+      <div class="char"><strong>Hoàng Nhàn</strong><div class="small">Kỹ năng: coding • editing • strange-snacks • athletics</div></div>
+      <div class="char"><strong>Central Hub</strong><div class="small">Nơi hội tụ năng lượng</div></div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="btn" onclick="hnSolve()">🧠 Giải LeetCode</button>
+      <button class="btn" onclick="hnEdit()">🎬 Edit CapCut</button>
+      <button class="btn" onclick="hnLick()">🥢 Liếm kimchi</button>
+      <button class="btn" onclick="hnRun()">🏃‍♂️ Chạy điền kinh</button>
+    </div>
+
+    <h3 style="margin-top:12px">Hành động / Lịch sử</h3>
+    <div id="actionLog"></div>
+
+    <div class="back"><button class="btn ghost" onclick="backToUniverse()">⬅️ Quay lại Multiverse</button></div>
+  </div>
+</div>
+
+<script>
+/* -------- Canvas Multiverse -------- */
+const canvas = document.getElementById('universe');
+const ctx = canvas.getContext('2d');
+function fit(){canvas.width = window.innerWidth; canvas.height = window.innerHeight}
+fit(); window.addEventListener('resize',()=>{fit(); draw();});
+
+// Nodes: add Hoang Nhan node + central Hub in center
+const centerX = () => canvas.width/2;
+const centerY = () => canvas.height/2;
+let nodes = [
+  {id:'cry', x:200, y:200, label:'Cry Room', color:'#9b59b6'},
+  {id:'shout', x:380, y:150, label:'Shoutbox', color:'#f59e0b'},
+  {id:'solar', x:560, y:300, label:'Solar System', color:'#3b82f6'},
+  {id:'doquyen', x:800, y:200, label:'Trần Đỗ Quyên Quest', color:'#ef4444'},
+  {id:'battle', x:600, y:460, label:'Epic Battle', color:'#f59e0b'},
+  {id:'hoang', x:1200, y:220, label:'Hoàng Nhàn Portal', color:'#10b981'},
+  {id:'hub', x:centerX(), y:centerY(), label:'Central Hub', color:'#facc15'}
+];
+
+// persistent trails created by actions (never cleared) — each is {fromId,toId,color,actor,action}
+let trails = [];
+
+function drawNodes(){
+  nodes.forEach(n=>{
+    // node circle
+    ctx.beginPath(); ctx.arc(n.x,n.y,28,0,Math.PI*2); ctx.fillStyle=n.color; ctx.fill();
+    // outline
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.stroke();
+    // label
+    ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='13px Inter, Arial'; ctx.textAlign='center';
+    ctx.fillText(n.label, n.x, n.y+46);
+  });
+}
+
+function drawTrails(){
+  trails.forEach(t=>{
+    const from = nodes.find(n=>n.id===t.fromId);
+    const to = nodes.find(n=>n.id===t.toId);
+    if(!from || !to) return;
+    ctx.beginPath(); ctx.moveTo(from.x,from.y); ctx.lineTo(to.x,to.y);
+    ctx.strokeStyle = t.color; ctx.lineWidth = 3; ctx.globalAlpha = 0.95; ctx.stroke(); ctx.globalAlpha = 1;
+    // draw a small glowing circle midway
+    const mx = (from.x+to.x)/2, my=(from.y+to.y)/2;
+    ctx.beginPath(); ctx.arc(mx,my,6,0,Math.PI*2); ctx.fillStyle=t.color; ctx.fill();
+  });
+}
+
+function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height); drawTrails(); drawNodes(); }
+
+draw();
+
+canvas.addEventListener('click',(e)=>{
+  const rect=canvas.getBoundingClientRect(); const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+  for(const n of nodes){
+    const dx = mx-n.x, dy = my-n.y;
+    if(Math.sqrt(dx*dx+dy*dy) < 28){
+      if(n.id==='doquyen') enterScene('doquyenGame');
+      else if(n.id==='battle') enterScene('battleScene');
+      else if(n.id==='hoang') enterScene('hoangNhanPortal');
+      else if(n.id==='hub') { alert('You stand at the Central Hub (mystical meeting ground).'); }
+      else alert('Bạn đang ở ' + n.label);
+      return;
+    }
+  }
+});
+
+/* ---- Navigation helpers ---- */
+function enterScene(id){ document.querySelectorAll('.overlay').forEach(o=>o.style.display='none'); document.getElementById(id).style.display='block'; canvas.style.display='none'; }
+function backToUniverse(){ document.querySelectorAll('.overlay').forEach(o=>o.style.display='none'); canvas.style.display='block'; draw(); }
+
+/* ---- DoQuyen mini-game functions (kept) ---- */
+let dqDefense=10, dqRes=5, dqFood=0;
+function updateDQ(){ document.getElementById('dqStatus').textContent = `Phòng thủ: ${dqDefense} | Kháng: ${dqRes} | Thức ăn mèo: ${dqFood}` }
+function buyStone(){ dqRes += 5; logActionGlobal('Đã mua đá phong thủy (Trần Đỗ Quyên)'); updateDQ(); }
+function buyArmor(){ dqDefense += 10; logActionGlobal('Đã mua áo giáp (Trần Đỗ Quyên)'); updateDQ(); }
+function feedCats(){ dqFood += 10; logActionGlobal('Đã mua đồ ăn cho 10 con mèo (Trần Đỗ Quyên)'); updateDQ(); }
+
+/* ---- Battle scene logs (kept) ---- */
+function log(msg){ const box=document.getElementById('log'); box.innerHTML += `<div>» ${msg}</div>`; box.scrollTop = box.scrollHeight; }
+function actionHeal(){ log('Trần Đỗ Quyên dùng Thương Xót để hồi phục Nguyễn Khánh Bằng 💖'); }
+function actionFan(){ log('Nguyễn Đức Thiện vung Quạt khổng lồ để chặn buff 🌪️'); }
+function actionSword(){ log('Shanks Tóc Đỏ chém đôi cây quạt bằng Kiếm Thần ⚔️'); }
+function actionTongue(){ log('Trần Khôi Nguyên dùng Lưỡi Hàn để liền cây quạt lại 👅'); }
+
+/* ---- NEW: Hoàng Nhàn actions create permanent trails (to Hub) ---- */
+function appendTrail(fromId, actionLabel, color){
+  trails.push({fromId:fromId, toId:'hub', color:color, actor:'Hoàng Nhàn', action:actionLabel});
+  // update action log in overlay
+  const logEl = document.getElementById('actionLog');
+  const time = new Date().toLocaleTimeString();
+  logEl.innerHTML = `<div style="padding:6px 0">[${time}] ${actionLabel} — tạo kết nối vĩnh viễn lên Hub</div>` + logEl.innerHTML;
+  // redraw map to show permanent trail
+  draw();
+}
+
+function hnSolve(){ appendTrail('hoang','Giải LeetCode (algorithm solved)','#60a5fa'); }
+function hnEdit(){ appendTrail('hoang','Edit CapCut (video edited)','#f59e0b'); }
+function hnLick(){ appendTrail('hoang','Liếm kimchi (strange snack)','#a78bfa'); }
+function hnRun(){ appendTrail('hoang','Chạy điền kinh (athletics run)','#34d399'); }
+
+/* small helper to also log globally */
+function logActionGlobal(msg){ const el = document.getElementById('actionLog'); if(el) el.innerHTML = `<div style="opacity:.7">${msg}</div>` + el.innerHTML; }
+
+// seed: draw initial hub connections (none)
+draw();
+</script>
+</body>
+</html>

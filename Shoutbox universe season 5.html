@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shoutbox Universe</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(45deg, #ffecd2, #fcb69f);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 20px;
+      font-size: 2em;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px black;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 20px;
+    }
+    .shoutbox, .cryroom {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+      padding: 20px;
+      margin: 15px;
+      flex: 1 1 400px;
+      max-width: 45%;
+      min-width: 350px;
+    }
+    h2 {
+      text-align: center;
+      color: #ff4e50;
+    }
+    .shout {
+      font-size: 1.2em;
+      margin: 10px 0;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      animation: pop 0.3s ease;
+      cursor: pointer;
+    }
+    @keyframes pop {
+      0% {transform: scale(0.7); opacity: 0;}
+      100% {transform: scale(1); opacity: 1;}
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4e50;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #e63c3c;
+    }
+  </style>
+</head>
+<body>
+  <header>Shoutbox Universe of Tran Do Quyen, Nguyen Manh Hung & Friends</header>
+
+  <div class="container">
+    <!-- Main Shoutbox -->
+    <div class="shoutbox" id="mainShoutbox">
+      <h2>Main Shoutbox</h2>
+      <div id="shouts"></div>
+      <button onclick="playShouts()">▶ Play</button>
+      <button onclick="pauseShouts()">⏸ Pause</button>
+      <button onclick="randomShout()">🔀 Random</button>
+    </div>
+
+    <!-- Individual Cry/Shout Rooms -->
+    <div class="cryroom" id="DungNgoTuan">
+      <h2>Dung Ngo Tuan Cry Room</h2>
+      <div id="cries-dung"></div>
+      <button onclick="addCry('dung')">😭 Cry</button>
+      <h2>Dung Ngo Tuan Shoutbox</h2>
+      <div id="shouts-dung"></div>
+      <button onclick="addShout('dung')">📢 Shout</button>
+    </div>
+
+    <div class="cryroom" id="PhamHoangHai">
+      <h2>Pham Hoang Hai Cry Room</h2>
+      <div id="cries-hai"></div>
+      <button onclick="addCry('hai')">😭 Cry</button>
+      <h2>Pham Hoang Hai Shoutbox</h2>
+      <div id="shouts-hai"></div>
+      <button onclick="addShout('hai')">📢 Shout</button>
+    </div>
+
+    <div class="cryroom" id="NguyenKhanhBang">
+      <h2>Nguyen Khanh Bang Cry Room</h2>
+      <div id="cries-bang"></div>
+      <button onclick="addCry('bang')">😭 Cry</button>
+      <h2>Nguyen Khanh Bang Shoutbox</h2>
+      <div id="shouts-bang"></div>
+      <button onclick="addShout('bang')">📢 Shout</button>
+    </div>
+
+    <div class="cryroom" id="NguyenMinhTung">
+      <h2>Nguyen Minh Tung Cry Room</h2>
+      <div id="cries-tung"></div>
+      <button onclick="addCry('tung')">😭 Cry</button>
+      <h2>Nguyen Minh Tung Shoutbox</h2>
+      <div id="shouts-tung"></div>
+      <button onclick="addShout('tung')">📢 Shout</button>
+    </div>
+
+    <div class="cryroom" id="PhamDucMinh">
+      <h2>Pham Duc Minh Cry Room</h2>
+      <div id="cries-duc"></div>
+      <button onclick="addCry('duc')">😭 Cry</button>
+      <h2>Pham Duc Minh Shoutbox</h2>
+      <div id="shouts-duc"></div>
+      <button onclick="addShout('duc')">📢 Shout</button>
+    </div>
+  </div>
+
+  <script>
+    const shouts = [
+      "Awww...", "Ăn cá", "Ăn bánh trung thu", "Tìm buýt", "Tìm áo", "Tìm nhà", 
+      "Hello world", 
+      "Mong cho Nguyen Manh Hung sướng hơn khoảnh khắc sướng nhất của Trần Đỗ Queen", 
+      "Mong cho Trần Đỗ Queen sướng hơn khoảnh khắc sướng nhất của Nguyen Manh Hung", 
+      "Sau đó cả 2 người lại tiếp tục mong như thế cho cả dòng họ xong ra bãi biển ăn bánh nướng bánh mì kẹp thịt, kẹo dẻo", 
+      "Where are you now???", 
+      "Mrudav Prashant Mehta", 
+      "1+1=3", 
+      "Tran Duc Manh is eating food 🍜🥖🍖 and being laughed at by Dung Ngo Tuan, Pham Hoang Hai, Nguyen Khanh Bang, Nguyen Minh Tung, and Pham Duc Minh 😂🤣", 
+      "😂🔥🌸🤯🎶✨ (≧▽≦)", "(╯°□°）╯︵ ┻━┻", "(｡♥‿♥｡)", "(づ｡◕‿‿◕｡)づ"
+    ];
+
+    const personalShouts = {
+      dung: ["📢 Dung Ngo Tuan says: Hello!!!", "📢 Dung Ngo Tuan is happy!"],
+      hai: ["📢 Pham Hoang Hai shouts: Let's go!", "📢 Pham Hoang Hai is laughing!"],
+      bang: ["📢 Nguyen Khanh Bang: Yahoo!", "📢 Nguyen Khanh Bang: Feeling awesome!"],
+      tung: ["📢 Nguyen Minh Tung: Yay!", "📢 Nguyen Minh Tung: Go team!"],
+      duc: ["📢 Pham Duc Minh: Power!", "📢 Pham Duc Minh: Keep going!"]
+    };
+
+    let shoutIndex = 0;
+    let interval;
+
+    function displayShout(text) {
+      const div = document.createElement('div');
+      div.className = 'shout';
+      div.innerText = text;
+      div.onclick = () => alert("Echo: " + text);
+      document.getElementById('shouts').prepend(div);
+    }
+
+    function playShouts() {
+      pauseShouts();
+      interval = setInterval(() => {
+        displayShout(shouts[shoutIndex]);
+        shoutIndex = (shoutIndex + 1) % shouts.length;
+      }, 1500);
+    }
+
+    function pauseShouts() {
+      clearInterval(interval);
+    }
+
+    function randomShout() {
+      const randomIndex = Math.floor(Math.random() * shouts.length);
+      displayShout(shouts[randomIndex]);
+    }
+
+    function addCry(person) {
+      let cryText = "";
+      switch(person) {
+        case 'dung': cryText = "😭 Dung Ngo Tuan is crying loudly..."; break;
+        case 'hai': cryText = "😭 Pham Hoang Hai cries with emotion..."; break;
+        case 'bang': cryText = "😭 Nguyen Khanh Bang tears up..."; break;
+        case 'tung': cryText = "😭 Nguyen Minh Tung is crying..."; break;
+        case 'duc': cryText = "😭 Pham Duc Minh can't hold back tears..."; break;
+      }
+      const div = document.createElement('div');
+      div.className = 'shout';
+      div.innerText = cryText;
+      document.getElementById('cries-' + person).prepend(div);
+    }
+
+    function addShout(person) {
+      const options = personalShouts[person];
+      const randomText = options[Math.floor(Math.random() * options.length)];
+      const div = document.createElement('div');
+      div.className = 'shout';
+      div.innerText = randomText;
+      document.getElementById('shouts-' + person).prepend(div);
+    }
+  </script>
+</body>
+</html>

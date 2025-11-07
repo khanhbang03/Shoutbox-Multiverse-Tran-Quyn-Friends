@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level: Trần Đỗ Quyên vs Sars Covi-2</title>
+<style>
+  body {font-family: Arial, sans-serif; background:#fef9f0; margin:0; padding:0;}
+  header {background:#f05454; color:white; padding:15px; text-align:center; font-size:24px;}
+  .game {display:flex; flex-wrap:wrap; justify-content:center; padding:20px;}
+  .card {background:white; border-radius:15px; box-shadow:0 4px 8px rgba(0,0,0,0.2); margin:15px; padding:20px; width:300px;}
+  .card img {max-width:100%; border-radius:10px;}
+  button {padding:10px 15px; margin-top:10px; background:#30475e; color:white; border:none; border-radius:8px; cursor:pointer;}
+  button:hover {background:#222831;}
+  .status {margin-top:10px; font-weight:bold;}
+</style>
+</head>
+<body>
+<header>⚔️ Trần Đỗ Quyên vs Sars Covi-2 🦠</header>
+
+<div class="game">
+  <div class="card">
+    <h3>Nhân vật: Trần Đỗ Quyên</h3>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Cat_cartoon.svg/200px-Cat_cartoon.svg.png">
+    <div class="status" id="status">Phòng thủ: 10 | Kháng ngự: 5 | Đồ ăn mèo: 0</div>
+    <button onclick="buyStone()">Mua đá phong thủy 🪨</button>
+    <button onclick="buyArmor()">Mua áo giáp 🛡️</button>
+    <button onclick="feedCats()">Mua đồ ăn cho mèo 🐱</button>
+  </div>
+
+  <div class="card">
+    <h3>Đồng minh</h3>
+    <ul>
+      <li>Nhà sư 🧘‍♂️</li>
+      <li>Bà đồng 🔮</li>
+      <li>Chó của Thảo Vi 🐕</li>
+      <li>Nhà phong thủy học 🧙‍♂️</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Địa điểm</h3>
+    <p>🐜 Tổ kiến khổng lồ ở Nam Định<br>
+       🐱 10 con mèo của Trần Khôi Nguyên<br>
+       🍲 Bà Tân Vlog bán tóp mỡ buff máu</p>
+  </div>
+</div>
+
+<script>
+let defense=10, resistance=5, catFood=0;
+
+function updateStatus(){
+  document.getElementById('status').textContent=
+    `Phòng thủ: ${defense} | Kháng ngự: ${resistance} | Đồ ăn mèo: ${catFood}`;
+}
+
+function buyStone(){
+  resistance+=5;
+  alert('Bạn đã mua đá phong thủy, kháng ngự +5!');
+  updateStatus();
+}
+
+function buyArmor(){
+  defense+=10;
+  alert('Bạn đã mua áo giáp, phòng thủ +10!');
+  updateStatus();
+}
+
+function feedCats(){
+  catFood+=10;
+  alert('Bạn đã mua đồ ăn cho 10 con mèo 🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱!');
+  updateStatus();
+}
+</script>
+</body>
+</html>

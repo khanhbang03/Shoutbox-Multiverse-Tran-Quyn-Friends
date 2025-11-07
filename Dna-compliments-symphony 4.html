@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DNA Compliments Symphony</title>
+  <style>
+    body {
+      background: linear-gradient(to bottom, #101018, #202030);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 10px #fff;
+    }
+    .dna {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 300px;
+      overflow: hidden;
+      position: relative;
+    }
+    .strand {
+      position: absolute;
+      animation: rotate 8s linear infinite;
+      font-size: 20px;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg) translateX(150px) rotate(0deg); }
+      to { transform: rotate(360deg) translateX(150px) rotate(-360deg); }
+    }
+    .compliments {
+      margin: 20px;
+      padding: 20px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      box-shadow: 0 0 10px #333;
+      position: relative;
+      overflow: hidden;
+    }
+    .compliments span {
+      display: block;
+      margin: 5px 0;
+      font-size: 18px;
+      color: #00ffcc;
+      text-shadow: 0 0 5px #0ff;
+    }
+    .special {
+      font-size: 22px;
+      font-weight: bold;
+      color: #ff69b4;
+      animation: glow 2s ease-in-out infinite alternate;
+      position: relative;
+    }
+    .super-luck {
+      font-size: 22px;
+      font-weight: bold;
+      color: #ffd700;
+      animation: sparkle 1.5s infinite;
+      position: relative;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff1493; }
+      to { text-shadow: 0 0 20px #ff69b4, 0 0 40px #ff1493; }
+    }
+    @keyframes sparkle {
+      0% { text-shadow: 0 0 5px #ffd700, 0 0 10px #ffa500; }
+      50% { text-shadow: 0 0 20px #ffea00, 0 0 40px #ffff66; }
+      100% { text-shadow: 0 0 5px #ffd700, 0 0 10px #ffa500; }
+    }
+    .particle {
+      position: absolute;
+      font-size: 20px;
+      opacity: 0.8;
+      animation: floatUp 3s linear forwards;
+    }
+    @keyframes floatUp {
+      from { transform: translateY(0) scale(1); opacity: 1; }
+      to { transform: translateY(-150px) scale(0.5); opacity: 0; }
+    }
+    .section {
+      margin: 20px;
+      padding: 20px;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 0 10px #444;
+    }
+  </style>
+</head>
+<body>
+  <header>DNA Compliments Symphony</header>
+  
+  <div class="dna">
+    <div class="strand">Thuy Dung ✦ Nguyen Khanh Bang ✦ Nguyen Minh Tung ✦ Nguyen Phuong Anh ✦ Tran Khoi Nguyen ✦ Pandas ✦ Mrudav Prashant Mehta ✦ Tran Do Quyen ✦ Ngoc Truc</div>
+  </div>
+
+  <div class="compliments" id="complimentsBox">
+    <span>OOO</span>
+    <span>XXX</span>
+    <span>GG</span>
+    <span>You are beautiful</span>
+    <span>Ôi dồi ôi, em chống đẩy đáng yêu quá mất thôi</span>
+    <span>Ôi dồi ôi, em chơi đuổi bắt trốn tìm đáng yêu quá mất thôi</span>
+    <span>Ôi dồi ôi, em chơi XO đáng yêu quá mất thôi</span>
+    <span>Em đừng trẩu nữa</span>
+    <span class="special" id="specialLine">Cô bảo mẫu đáng yêu</span>
+    <span class="super-luck" id="luckLine">Mong cho mọi người gặp nhiều vận may hơn nữa x9999 tỉ tỉ tỉ</span>
+  </div>
+
+  <div class="section">
+    <h2>Soul Intersections & Dreamlight</h2>
+    <p>✨ Where souls meet, dreamlight glows brighter.</p>
+  </div>
+
+  <div class="section">
+    <h2>Inbox & Drafts</h2>
+    <textarea id="drafts" placeholder="Write your heart here..."></textarea><br>
+    <button onclick="saveDraft()">Save Draft</button>
+    <button onclick="clearDrafts()">Clear</button>
+    <div id="inbox"></div>
+  </div>
+
+  <div class="section">
+    <h2>Calm Your Heart</h2>
+    <button onclick="calmHeart()">Start Breathing Guide</button>
+    <div id="calm"></div>
+  </div>
+
+  <div class="section">
+    <h2>3-Hour Study Timer</h2>
+    <button onclick="startStudy()">Start</button>
+    <button onclick="stopStudy()">Stop</button>
+    <div id="studyTimer"></div>
+  </div>
+
+  <div class="section">
+    <h2>Ra sân vận động Mỹ Đình</h2>
+    <button onclick="stadium()">Go to Stadium</button>
+    <div id="stadium"></div>
+  </div>
+
+  <div class="section">
+    <h2>Karaoke</h2>
+    <input type="text" id="song" placeholder="Type a song lyric...">
+    <button onclick="sing()">Sing</button>
+    <div id="karaoke"></div>
+  </div>
+
+  <div class="section">
+    <h2>Showering System</h2>
+    <button onclick="toggleShower()">Toggle Shower</button>
+    <div id="shower"></div>
+  </div>
+
+  <script>
+    function saveDraft() {
+      const text = document.getElementById('drafts').value;
+      if (text) {
+        let inbox = document.getElementById('inbox');
+        inbox.innerHTML += `<p>📩 ${text}</p>`;
+        document.getElementById('drafts').value = '';
+      }
+    }
+    function clearDrafts() {
+      document.getElementById('inbox').innerHTML = '';
+    }
+
+    function calmHeart() {
+      const calm = document.getElementById('calm');
+      calm.innerHTML = '🌿 Inhale... Exhale... Feel your heart calm.';
+      setTimeout(()=> calm.innerHTML = '', 10000);
+    }
+
+    let studyInterval;
+    function startStudy() {
+      let seconds = 3*60*60;
+      const display = document.getElementById('studyTimer');
+      studyInterval = setInterval(()=>{
+        let hrs = Math.floor(seconds/3600);
+        let mins = Math.floor((seconds%3600)/60);
+        let secs = seconds%60;
+        display.innerHTML = `${hrs}h ${mins}m ${secs}s`;
+        if (seconds <= 0) clearInterval(studyInterval);
+        seconds--;
+      },1000);
+    }
+    function stopStudy() {
+      clearInterval(studyInterval);
+    }
+
+    function stadium() {
+      document.getElementById('stadium').innerHTML = '🏟️ Welcome to Mỹ Đình Stadium! Cheer, wave, and find your seat!';
+    }
+
+    function sing() {
+      const text = document.getElementById('song').value;
+      if (text) {
+        document.getElementById('karaoke').innerHTML = '🎤 Singing: ' + text;
+        const utterance = new SpeechSynthesisUtterance(text);
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    let showerOn = false;
+    function toggleShower() {
+      showerOn = !showerOn;
+      document.getElementById('shower').innerHTML = showerOn ? '🚿 Shower is running with soothing music...' : 'Shower is off.';
+    }
+
+    // Particle and sound effects for compliments
+    function createParticle(symbol, color) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 90 + '%';
+      particle.style.top = '80%';
+      particle.style.color = color;
+      particle.innerHTML = symbol;
+      document.getElementById('complimentsBox').appendChild(particle);
+      setTimeout(()=> particle.remove(), 3000);
+    }
+
+    function playSound(frequency) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1);
+      osc.stop(ctx.currentTime + 1);
+    }
+
+    setInterval(()=>{
+      createParticle('💖', '#ff69b4');
+      playSound(440);
+    }, 5000);
+
+    setInterval(()=>{
+      createParticle('✨', '#ffd700');
+      playSound(880);
+    }, 7000);
+  </script>
+</body>
+</html>

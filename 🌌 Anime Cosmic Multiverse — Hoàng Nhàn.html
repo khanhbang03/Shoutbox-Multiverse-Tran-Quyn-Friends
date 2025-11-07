@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime Cosmic Multiverse — Hoàng Nhàn</title>
+<style>
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#05070a;overflow:hidden;color:#e6eef8}
+header{padding:12px;text-align:center;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px)}
+header h1{margin:0;font-size:18px}
+canvas{display:block}
+.overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.95),rgba(2,6,23,0.9));padding:18px;display:none;overflow:auto}
+.panel{max-width:880px;margin:14px auto;background:linear-gradient(180deg,#071226,#08142a);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6);}
+.panel h2{margin:4px 0 10px 0}
+.chars{display:flex;gap:12px;flex-wrap:wrap}
+.char{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;min-width:140px;text-align:center}
+.btn{display:inline-block;padding:10px 12px;border-radius:10px;border:0;background:#60a5fa;color:#04202a;font-weight:700;cursor:pointer;margin:6px;transition:all 0.2s ease-in-out}
+.btn:hover{transform:scale(1.1);box-shadow:0 0 12px #60a5fa}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#60a5fa}
+#actionLog{height:200px;overflow:auto;background:rgba(0,0,0,0.45);border-radius:8px;padding:10px;font-family:monospace;color:#cfe9ff;margin-top:12px}
+.small{font-size:13px;opacity:.8}
+.back{margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>🌌 Anime Cosmic Multiverse — Hoàng Nhàn</h1></header>
+<canvas id="universe"></canvas>
+
+<div class="overlay" id="hoangNhanPortal">
+  <div class="panel">
+    <h2>🌀 Khu vực đi tu Hoàng Nhàn</h2>
+    <div class="chars">
+      <div class="char"><strong>Hoàng Nhàn</strong><div class="small">Tham gia các khu vực đi tu</div></div>
+      <div class="char"><strong>Dương</strong><div class="small">Lưỡi thần liếm chùa 😝</div></div>
+      <div class="char"><strong>Anh Minh</strong><div class="small">Ngủ và đeo mặt nạ 😎</div></div>
+      <div class="char"><strong>Central Hub</strong><div class="small">Nơi hội tụ năng lượng</div></div>
+    </div>
+
+    <div style="margin-top:12px">
+      <button class="btn" onclick="hnArea('solve','Khu vực lớp học đi tu','#60a5fa')">🧠 Giải LeetCode</button>
+      <button class="btn" onclick="hnArea('edit','Khu vực chỉnh sửa sáng tạo','#f59e0b')">🎬 Edit CapCut</button>
+      <button class="btn" onclick="hnArea('lick','Dương liếm ngôi chùa','#a78bfa')">🥢 Liếm chua & siêu khắm</button>
+      <button class="btn" onclick="hnArea('run','Sân điền kinh đi tu','#34d399')">🏃‍♂️ Chạy điền kinh</button>
+      <button class="btn" onclick="hnLight()">🔦 Chiếu đèn pin vào Anh Minh</button>
+    </div>
+
+    <h3>Lịch sử hành động</h3>
+    <div id="actionLog"></div>
+    <div class="back"><button class="btn ghost" onclick="backToUniverse()">⬅️ Quay lại Multiverse</button></div>
+  </div>
+</div>
+
+<script>
+const canvas=document.getElementById('universe');
+const ctx=canvas.getContext('2d');
+function fit(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+fit(); window.addEventListener('resize',()=>{fit(); draw();});
+
+let nodes=[
+  {id:'hoang', x:600, y:250, label:'Hoàng Nhàn', color:'#10b981', auraPhase:0},
+  {id:'hub', x:window.innerWidth/2, y:window.innerHeight/2, label:'Central Hub', color:'#facc15', auraPhase:0}
+];
+let trails=[];
+let particles=[];
+
+function drawNodes(){
+  nodes.forEach(n=>{
+    // aura animation
+    n.auraPhase+=0.05;
+    let auraSize=28+Math.sin(n.auraPhase)*6;
+    ctx.beginPath(); ctx.arc(n.x,n.y,auraSize,0,Math.PI*2); ctx.fillStyle=n.color; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='13px Arial'; ctx.textAlign='center'; ctx.fillText(n.label,n.x,n.y+46);
+  });
+}
+function drawTrails(){
+  trails.forEach(t=>{
+    const from=nodes.find(n=>n.id===t.from); const to=nodes.find(n=>n.id===t.to);
+    if(!from||!to) return;
+    ctx.beginPath(); ctx.moveTo(from.x,from.y); ctx.lineTo(to.x,to.y);
+    ctx.strokeStyle=t.color; ctx.lineWidth=3; ctx.globalAlpha=0.9; ctx.stroke(); ctx.globalAlpha=1;
+    const mx=(from.x+to.x)/2,my=(from.y+to.y)/2;
+    // sparkle particle
+    particles.push({x:mx,y:my,r:2,color:t.color,life:30});
+  });
+}
+function drawParticles(){
+  for(let i=particles.length-1;i>=0;i--){
+    let p=particles[i];
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill();
+    p.life--; p.r*=0.95;
+    if(p.life<=0) particles.splice(i,1);
+  }
+}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height); drawTrails(); drawNodes(); drawParticles(); requestAnimationFrame(draw);}
+draw();
+
+canvas.addEventListener('click',(e)=>{
+  const rect=canvas.getBoundingClientRect(); const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  nodes.forEach(n=>{
+    if(Math.hypot(mx-n.x,my-n.y)<28){
+      if(n.id==='hoang') enterScene('hoangNhanPortal');
+      else alert('Bạn đang ở '+n.label);
+    }
+  });
+});
+
+function enterScene(id){ document.querySelectorAll('.overlay').forEach(o=>o.style.display='none'); document.getElementById(id).style.display='block'; canvas.style.display='none';}
+function backToUniverse(){ document.querySelectorAll('.overlay').forEach(o=>o.style.display='none'); canvas.style.display='block'; draw();}
+
+function hnArea(type,label,color){
+  trails.push({from:'hoang',to:'hub',color:color,action:label});
+  const logEl=document.getElementById('actionLog');
+  const time=new Date().toLocaleTimeString();
+  logEl.innerHTML=`[${time}] ✨ ${label} → kết nối Hub vĩnh viễn ✨`+logEl.innerHTML;
+}
+function hnLight(){
+  trails.push({from:'hub',to:'hoang',color:'#f59e0b',action:'Chiếu đèn pin'});
+  const logEl=document.getElementById('actionLog');
+  const time=new Date().toLocaleTimeString();
+  logEl.innerHTML=`[${time}] 🔦 Anh Minh phản kháng ánh sáng gấp 1000 tỉ lần 😎`+logEl.innerHTML;
+}
+</script>
+</body>
+</html>

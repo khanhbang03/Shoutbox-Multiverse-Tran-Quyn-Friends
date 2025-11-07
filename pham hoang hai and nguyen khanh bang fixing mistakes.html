@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relaxing Scene: Tokyo & Cairo</title>
+<style>
+  /* Basic Reset */
+  * {margin:0; padding:0; box-sizing:border-box;}
+  body {
+    font-family: 'Arial', sans-serif;
+    overflow-x: hidden;
+    background: linear-gradient(to bottom, #a1c4fd, #c2e9fb);
+    height: 100vh;
+    color: #333;
+  }
+
+  /* Main container */
+  .scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    padding: 20px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 3em;
+    margin-bottom: 20px;
+    color: #1a1a1a;
+    text-shadow: 2px 2px 4px #fff;
+  }
+
+  p {
+    font-size: 1.5em;
+    margin-bottom: 30px;
+  }
+
+  /* Burger & characters */
+  .characters {
+    display: flex;
+    gap: 50px;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .character {
+    width: 150px;
+    text-align: center;
+    transition: transform 0.5s ease-in-out;
+    cursor: pointer;
+  }
+
+  .character img {
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  }
+
+  .character:hover {
+    transform: translateY(-10px) scale(1.05);
+  }
+
+  /* Background elements for Tokyo & Cairo */
+  .city {
+    position: absolute;
+    top: 10%;
+    width: 200px;
+    opacity: 0.6;
+    transition: transform 1s ease;
+  }
+
+  .tokyo { left: 5%; }
+  .cairo { right: 5%; }
+
+  /* Burger animation */
+  .burger {
+    width: 120px;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* Ambient floating clouds */
+  .cloud {
+    position: absolute;
+    top: 0;
+    width: 200px;
+    opacity: 0.3;
+    animation: floatClouds linear infinite;
+  }
+
+  .cloud:nth-child(1) { animation-duration: 50s; left: -250px; top: 50px;}
+  .cloud:nth-child(2) { animation-duration: 70s; left: -300px; top: 150px;}
+  .cloud:nth-child(3) { animation-duration: 90s; left: -350px; top: 250px;}
+
+  @keyframes floatClouds {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(150vw); }
+  }
+
+  /* Button for interaction */
+  button {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    border: none;
+    border-radius: 15px;
+    background: #ffb347;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  button:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <h1>Relaxing Fixing Mistakes</h1>
+  <p>Pham Hoang Hai & Nguyễn Khánh Bằng after eating burgers by Cô Chinh & Nguyễn Phương Anh in Tokyo & Cairo</p>
+  
+  <div class="characters">
+    <div class="character" id="hai">
+      <img src="./Ảnh lớp 9.JPG" alt="Pham Hoang Hai">
+      <p>Pham Hoang Hai</p>
+    </div>
+    <img src="./burger.jpg" alt="Burger" class="burger">
+    <div class="character" id="bang">
+      <img src="./Ảnh lớp 9.JPG" alt="Nguyen Khanh Bang">
+      <p>Nguyễn Khánh Bằng</p>
+    </div>
+  </div>
+
+  <img src="./visit-japan_png by Alzea Arafat.jpg" class="city tokyo" alt="Tokyo">
+  <img src="./tobias-reich-hrFFrHky0gk-unsplash.jpg" class="city cairo" alt="Cairo">
+
+  <div class="cloud"><img src="./cloud.jpg" width="200"></div>
+  <div class="cloud"><img src="./cloud.jpg" width="200"></div>
+  <div class="cloud"><img src="./cloud.jpg" width="200"></div>
+
+  <button id="fixButton">Fix Mistakes!</button>
+</div>
+
+<script>
+  const hai = document.getElementById('hai');
+  const bang = document.getElementById('bang');
+  const tokyo = document.querySelector('.tokyo');
+  const cairo = document.querySelector('.cairo');
+
+  document.getElementById('fixButton').addEventListener('click', () => {
+    // Move characters slightly
+    hai.style.transform = 'translateY(-20px) rotate(-5deg)';
+    bang.style.transform = 'translateY(-20px) rotate(5deg)';
+    
+    // Animate cities
+    tokyo.style.transform = 'scale(1.1) rotate(-2deg)';
+    cairo.style.transform = 'scale(1.1) rotate(2deg)';
+
+    setTimeout(() => {
+      hai.style.transform = '';
+      bang.style.transform = '';
+      tokyo.style.transform = '';
+      cairo.style.transform = '';
+    }, 1500);
+  });
+</script>
+
+</body>
+</html>

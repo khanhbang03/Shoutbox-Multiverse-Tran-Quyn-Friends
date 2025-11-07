@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shoutbox Multiverse — Tran Đỗ Quyên & Friends</title>
+<style>
+:root{
+  --bg0:#071022; --panel:#0b1220; --muted:#9fb3c8; --accent:#7dd3fc;
+  --glass: rgba(255,255,255,0.03);
+  --card:#071a2e;
+  --ui-font: "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:
+  radial-gradient(900px 500px at 10% 10%, rgba(45,55,72,0.06), transparent),
+  linear-gradient(180deg,#021024 0%, #081a2e 60%); color:#e6eef8;font-family:var(--ui-font)}
+.header{
+  padding:18px 22px;text-align:center;background:linear-gradient(90deg, rgba(0,0,0,0.25), rgba(255,255,255,0.02));
+}
+.header h1{margin:0;font-size:20px}
+.layout{display:grid;grid-template-columns:360px 1fr 420px;gap:18px;padding:18px;max-width:1400px;margin:18px auto}
+.panel{background:linear-gradient(180deg,var(--panel), #041026);padding:14px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+.controls .btn{display:inline-block;padding:8px 10px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#062024;font-weight:700;cursor:pointer;margin:4px}
+.small{font-size:13px;color:var(--muted);margin-top:8px}
+.row{display:flex;gap:8px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:10px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent)}
+.bubble{margin-top:8px;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);min-height:46px}
+.log{max-height:260px;overflow:auto;padding:8px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03);margin-top:10px}
+.msg{padding:8px;border-radius:8px;margin-bottom:8px;background:rgba(255,255,255,0.02)}
+.universe-canvas{width:100%;height:260px;background:#000;border-radius:10px;display:block}
+.map-canvas{width:100%;height:320px;background:transparent;border-radius:10px;display:block}
+.minimap{position:fixed;right:18px;bottom:18px;width:220px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:10px;border-radius:10px;box-shadow:0 6px 24px rgba(2,6,23,0.6);z-index:999}
+.node-label{font-size:12px;color:var(--muted);margin-left:6px}
+.tooltip{position:fixed;pointer-events:none;background:rgba(0,0,0,0.7);color:white;padding:8px;border-radius:6px;font-size:12px;z-index:1000}
+.footer{max-width:1400px;margin:18px auto;text-align:center;color:rgba(230,238,248,0.6);font-size:13px}
+</style>
+</head>
+<body>
+  <div class="header panel">
+    <h1>Shoutbox Multiverse — Tran Đỗ Quyên & Friends</h1>
+    <div class="small">Interact, travel, and watch the cosmic network grow — each journey leaves a permanent trail. Hugely simplified demo built as a single HTML file.</div>
+  </div>
+
+  <div class="layout">
+    <!-- Left column: controls + individual panels -->
+    <div class="panel">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="avatar">TĐQ</div>
+        <div>
+          <div style="font-weight:800">Tran Đỗ Quyên</div>
+          <div class="small">Main facilitator</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="font-weight:700">Global Controls</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="playAll">▶ Play</button>
+          <button class="btn" id="pauseAll">⏸ Pause</button>
+          <button class="btn" id="randomAll">🔀 Random Shout</button>
+        </div>
+        <div class="small">Add phrase:</div>
+        <div class="row" style="margin-top:6px">
+          <input id="newPhrase" style="flex:1;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);color:#e6eef8" placeholder="Custom phrase"/>
+          <button class="btn" id="addPhrase">➕</button>
+        </div>
+      </div>
+
+      <hr style="opacity:0.04;margin:12px 0">
+
+      <div>
+        <div style="font-weight:700">People</div>
+        <div id="peopleList" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- Center: main multiverse area -->
+    <div class="panel" id="centerPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">Main Shoutbox & Multiverse</div>
+        <div>
+          <button class="btn" id="toggleMap">🌌 Toggle Multiverse Map</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="bubble" id="mainBubble">Click Play to begin the conversation.</div>
+        <div class="log" id="mainLog"></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <canvas id="multiverseMap" class="map-canvas"></canvas>
+      </div>
+
+      <div style="margin-top:12px" class="small">Tip: Click any node on the multiverse map to instantly teleport (mini-map also clickable). Trails are permanent and interactive — click them to view source info.</div>
+    </div>
+
+    <!-- Right column: universes -->
+    <div class="panel">
+      <div style="font-weight:800">Universes</div>
+      <div id="universesContainer" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- Mini-map overlay -->
+  <div class="minimap panel" id="miniMapPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800">Mini-Map</div>
+      <div style="font-size:12px;color:var(--muted)">(click nodes)</div>
+    </div>
+    <canvas id="miniMapCanvas" width="200" height="160" style="margin-top:8px;background:transparent"></canvas>
+    <div id="miniNodes" style="margin-top:8px"></div>
+  </div>
+
+  <div class="tooltip" id="tooltip" style="display:none"></div>
+
+  <div class="footer panel">Save this page to run locally. Trails and auras are stored in your browser's localStorage so they persist.</div>
+
+<script>
+// --------------------------- Data models ---------------------------
+const PEOPLE = [
+  {id:'dung', name:'Dung Ngo Tuan', icon:'⭐'},
+  {id:'hai', name:'Pham Hoang Hai', icon:'🌙'},
+  {id:'bang', name:'Nguyen Khanh Bang', icon:'🌍'},
+  {id:'tung', name:'Nguyen Minh Tung', icon:'🌟'},
+  {id:'duc', name:'Pham Duc Minh', icon:'🌀'}
+];
+const HUB_ID = 'hub';
+
+// Storage keys
+const STORAGE_KEYS = {
+  TRAILS: 'mv_trails_v1',
+  AURAS: 'mv_auras_v1',
+  NODES_POS: 'mv_nodes_pos_v1'
+};
+
+// portal types
+const PORTAL_TYPES = [
+  {key:'warp', color:'rgba(70,170,255,0.95)', trailColor:'#4eaaff'},
+  {key:'blackhole', color:'rgba(160,80,220,0.95)', trailColor:'#a050ea'},
+  {key:'magic', color:'rgba(255,200,70,0.95)', trailColor:'#ffd24a'}
+];
+
+// runtime state
+let trails = loadJSON(STORAGE_KEYS.TRAILS) || []; // {from,to,ptype,who,ts,points[]}
+let auras = loadJSON(STORAGE_KEYS.AURAS) || {}; // who -> {color,key}
+let nodesPos = loadJSON(STORAGE_KEYS.NODES_POS) || null; // computed positions on map
+let hubSupernovaListeners = []; // functions to call when supernova happens
+let currentLocation = HUB_ID; // initially at hub
+
+// phrases pool
+let phrases = [
+  "Awww...", "Ăn cá", "Ăn bánh trung thu", "Tìm buýt", "Tìm áo", "Tìm nhà",
+  "Hello world",
+  "Mong cho Nguyen Manh Hung sướng hơn khoảnh khắc sướng nhất của Trần Đỗ Queen",
+  "Mong cho Trần Đỗ Queen sướng hơn khoảnh khắc sướng nhất của Nguyen Manh Hung",
+  "Sau đó cả 2 người lại tiếp tục mong như thế cho cả dòng họ xong ra bãi biển ăn bánh nướng bánh mì kẹp thịt, kẹo dẻo",
+  "Where are you now???", "Mrudav Prashant Mehta", "1+1=3"
+];
+// append emoji blob and kaomoji
+const emojiBlob = ("😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🥳🤩🤗").repeat(8);
+const kaomoji = ["(≧▽≦)","(づ｡◕‿‿◕｡)づ","(╯°□°）╯︵ ┻━┻","¯\\_(ツ)_/¯","(｡♥‿♥｡)"];
+phrases.push(emojiBlob);
+phrases.push(...kaomoji);
+
+// --------------------------- Helpers ---------------------------
+function saveJSON(k,v){localStorage.setItem(k, JSON.stringify(v));}
+function loadJSON(k){try{const s=localStorage.getItem(k); return s? JSON.parse(s): null;}catch(e){return null;}}
+function uid(prefix='id'){return prefix+Math.random().toString(36).slice(2,9);}
+
+// --------------------------- UI wiring ---------------------------
+const peopleList = document.getElementById('peopleList');
+const universesContainer = document.getElementById('universesContainer');
+const mainBubble = document.getElementById('mainBubble');
+const mainLog = document.getElementById('mainLog');
+const multiverseMap = document.getElementById('multiverseMap');
+const miniMapCanvas = document.getElementById('miniMapCanvas');
+const miniNodes = document.getElementById('miniNodes');
+const tooltip = document.getElementById('tooltip');
+
+let mapCtx = multiverseMap.getContext('2d');
+let miniCtx = miniMapCanvas.getContext('2d');
+resizeCanvases();
+window.addEventListener('resize', resizeCanvases);
+
+function resizeCanvases(){
+  multiverseMap.width = multiverseMap.clientWidth * devicePixelRatio;
+  multiverseMap.height = multiverseMap.clientHeight * devicePixelRatio;
+  mapCtx = multiverseMap.getContext('2d');
+  mapCtx.scale(devicePixelRatio, devicePixelRatio);
+
+  miniMapCanvas.width = miniMapCanvas.clientWidth * devicePixelRatio;
+  miniMapCanvas.height = miniMapCanvas.clientHeight * devicePixelRatio;
+  miniCtx = miniMapCanvas.getContext('2d');
+  miniCtx.scale(devicePixelRatio, devicePixelRatio);
+  computeNodePositions(); drawMap(); drawMiniMap();
+}
+
+// populate people panels
+PEOPLE.forEach(p=>{
+  // people list entry
+  const el = document.createElement('div');
+  el.style.display='flex'; el.style.gap='8px'; el.style.alignItems='center'; el.style.marginTop='8px';
+  el.innerHTML = `<div style="width:40px;height:40px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center">${p.icon}</div>
+    <div style="flex:1"><div style="font-weight:700">${p.name}</div><div class="small">${p.id}</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn" onclick="teleportTo('${p.id}')">🔭 Visit</button>
+      <button class="btn" onclick="shoutFrom('${p.id}')">📣 Shout</button>
+    </div>`;
+  peopleList.appendChild(el);
+
+  // universe card
+  const card = document.createElement('div');
+  card.className='universe panel';
+  card.id = 'card-'+p.id;
+  card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800">${p.name}</div>
+    <div><span style="font-size:18px">${p.icon}</span> <span class="small node-label" id="aura-${p.id}"></span></div></div>
+    <canvas id="canvas-${p.id}" class="universe-canvas"></canvas>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" onclick="openPortal('${p.id}')">🌌 Open Portal</button>
+      <button class="btn" onclick="openHubFrom('${p.id}')">🏁 Go to Hub</button>
+      <button class="btn" onclick="shoutFrom('${p.id}')">📣 Shout</button>
+      <button class="btn" onclick="cryFrom('${p.id}')">😭 Cry</button>
+    </div>
+    <div class="small">Personal shoutbox</div>
+    <div class="log" id="log-${p.id}"></div>
+  `;
+  universesContainer.appendChild(card);
+
+  // draw small solar simulation per canvas
+  const c = document.getElementById('canvas-'+p.id);
+  startSolarSimulation(c, p.id);
+});
+
+// hub visuals (no shout/cry)
+const hubCard = document.createElement('div');
+hubCard.className='universe panel';
+hubCard.id='card-'+HUB_ID;
+hubCard.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800">Central Hub</div><div class="small">🌐 Cosmic Meeting Ground</div></div>
+  <canvas id="canvas-hub" class="universe-canvas"></canvas>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="teleportTo('${HUB_ID}')">🔭 Visit Hub</button></div>
+  <div class="small">The Hub is a dynamic fractal orb. Supernova events happen randomly here.</div>
+`;
+universesContainer.appendChild(hubCard);
+startSolarSimulation(document.getElementById('canvas-hub'), HUB_ID, true);
+
+// create node positions if missing
+function computeNodePositions(){
+  // layout nodes on multiverse map: center hub, others around circle
+  const w = multiverseMap.clientWidth, h = multiverseMap.clientHeight;
+  const cx = w/2, cy = h/2;
+  const R = Math.min(w,h)/3.2;
+  nodesPos = nodesPos || {};
+  // hub center
+  nodesPos[HUB_ID] = {x:cx, y:cy};
+  PEOPLE.forEach((p,i)=>{
+    const ang = (i/PEOPLE.length) * Math.PI*2 - Math.PI/2;
+    const x = cx + Math.cos(ang)*R;
+    const y = cy + Math.sin(ang)*R;
+    nodesPos[p.id] = {x,y};
+  });
+  saveJSON(STORAGE_KEYS.NODES_POS, nodesPos);
+}
+
+// --------------------------- Map drawing ---------------------------
+function drawMap(){
+  // clear
+  const w = multiverseMap.clientWidth, h = multiverseMap.clientHeight;
+  mapCtx.clearRect(0,0,w,h);
+  // background subtle
+  mapCtx.fillStyle = 'rgba(2,6,23,0.2)';
+  mapCtx.fillRect(0,0,w,h);
+
+  // draw trails
+  trails.forEach(t=>{
+    drawTrailOnMap(t);
+  });
+
+  // draw nodes (hub and people)
+  // hub
+  drawNode(HUB_ID, nodesPos[HUB_ID].x, nodesPos[HUB_ID].y, 28, '🌐', auras[HUB_ID]);
+  PEOPLE.forEach(p=>{
+    const pos = nodesPos[p.id];
+    const aura = auras[p.id];
+    drawNode(p.id, pos.x, pos.y, 18, p.icon, aura);
+  });
+}
+
+function drawNode(id,x,y,size,icon,aura){
+  // shadow
+  mapCtx.beginPath();
+  mapCtx.fillStyle = aura? aura.color : 'rgba(255,255,255,0.06)';
+  mapCtx.arc(x,y,size+6,0,Math.PI*2);
+  mapCtx.fill();
+
+  // node body
+  mapCtx.beginPath();
+  mapCtx.fillStyle = 'rgba(255,255,255,0.02)';
+  mapCtx.arc(x,y,size,0,Math.PI*2);
+  mapCtx.fill();
+
+  // icon (text)
+  mapCtx.font = `${size}px serif`;
+  mapCtx.textAlign = 'center';
+  mapCtx.textBaseline = 'middle';
+  if(aura && aura.color) {
+    // stroke with aura color
+    mapCtx.fillStyle = aura.color;
+  } else {
+    mapCtx.fillStyle = 'white';
+  }
+  mapCtx.fillText(icon, x, y+1);
+  // label
+  mapCtx.font = '12px sans-serif';
+  mapCtx.fillStyle = 'rgba(230,238,248,0.7)';
+  const label = id===HUB_ID? 'Central Hub' : PEOPLE.find(p=>p.id===id).name;
+  mapCtx.fillText(label, x, y + size + 14);
+}
+
+function drawTrailOnMap(t){
+  // path points are in map coordinates
+  if(!t.points || t.points.length<2) return;
+  mapCtx.beginPath();
+  mapCtx.moveTo(t.points[0].x, t.points[0].y);
+  for(let i=1;i<t.points.length;i++){
+    mapCtx.lineTo(t.points[i].x, t.points[i].y);
+  }
+  mapCtx.strokeStyle = t.ptype? t.ptype.trailColor : '#88f';
+  mapCtx.lineWidth = 3;
+  mapCtx.globalAlpha = 0.95;
+  mapCtx.stroke();
+  mapCtx.globalAlpha = 1;
+}
+
+// --------------------------- Mini-map ---------------------------
+function drawMiniMap(){
+  const w = miniMapCanvas.clientWidth, h = miniMapCanvas.clientHeight;
+  miniCtx.clearRect(0,0,w,h);
+  // small layout: map nodes scaled to fit mini canvas
+  // determine bounds from nodesPos
+  const keys = Object.keys(nodesPos);
+  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  keys.forEach(k=>{const p=nodesPos[k]; if(p.x<minx)minx=p.x; if(p.y<miny)miny=p.y; if(p.x>maxx)maxx=p.x; if(p.y>maxy)maxy=p.y;});
+  const pad=20;
+  const sx = (w-2*pad)/(maxx-minx || 1);
+  const sy = (h-2*pad)/(maxy-miny || 1);
+  const s = Math.min(sx,sy);
+  // draw connections (trails) scaled
+  trails.forEach(t=>{
+    if(!t.points || t.points.length<2) return;
+    miniCtx.beginPath();
+    for(let i=0;i<t.points.length;i++){
+      const p = t.points[i];
+      const mx = pad + (p.x - minx)*s;
+      const my = pad + (p.y - miny)*s;
+      if(i===0) miniCtx.moveTo(mx,my); else miniCtx.lineTo(mx,my);
+    }
+    miniCtx.strokeStyle = t.ptype? t.ptype.trailColor : '#4eaaff';
+    miniCtx.lineWidth = 2;
+    miniCtx.globalAlpha = 0.9;
+    miniCtx.stroke();
+    miniCtx.globalAlpha = 1;
+  });
+  // draw nodes
+  keys.forEach(k=>{
+    const p = nodesPos[k];
+    const mx = pad + (p.x - minx)*s;
+    const my = pad + (p.y - miny)*s;
+    // node
+    miniCtx.beginPath();
+    miniCtx.fillStyle = auras[k]? auras[k].color : 'rgba(255,255,255,0.08)';
+    miniCtx.arc(mx,my,8,0,Math.PI*2);
+    miniCtx.fill();
+    // icon label
+    miniCtx.font = '10px sans-serif';
+    miniCtx.fillStyle = 'rgba(230,238,248,0.8)';
+    const icon = k===HUB_ID? '🌐' : PEOPLE.find(p=>p.id===k).icon;
+    miniCtx.fillText(icon, mx+12, my+4);
+  });
+  renderMiniList();
+}
+
+function renderMiniList(){
+  miniNodes.innerHTML = '';
+  // show nodes with labels and aura
+  const hubEl = document.createElement('div');
+  hubEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>Central Hub</strong></div><div style="font-size:12px">🌐</div></div>`;
+  miniNodes.appendChild(hubEl);
+  PEOPLE.forEach(p=>{
+    const d = document.createElement('div');
+    d.style.display='flex'; d.style.justifyContent='space-between'; d.style.alignItems='center'; d.style.marginTop='6px';
+    const left = document.createElement('div'); left.innerHTML = `<div style="font-weight:700">${p.name}</div><div class="small">${p.id}</div>`;
+    const right = document.createElement('div');
+    const aura = auras[p.id]? auras[p.id].color : 'rgba(255,255,255,0.06)';
+    right.innerHTML = `<button class="btn" onclick="teleportTo('${p.id}')">Go</button>`;
+    d.appendChild(left); d.appendChild(right);
+    miniNodes.appendChild(d);
+  });
+}
+
+// --------------------------- Interaction: Trails & Portals ---------------------------
+function openPortal(targetId){
+  // open portal from currentLocation to targetId
+  const who = currentLocation; // treat current location as traveler (string)
+  // if visiting hub from nowhere, treat who as hub
+  const traveler = who;
+  initiateTravel(traveler, targetId);
+}
+
+function openHubFrom(person){
+  // from person universe to hub
+  initiateTravel(person, HUB_ID);
+}
+
+function teleportTo(targetId){
+  // teleport from currentLocation to targetId by opening portal and taking it
+  const ptype = randomPortalType();
+  const trail = createTrail(currentLocation, targetId, ptype, 'user');
+  trails.push(trail); saveTrails();
+  // animate travel (portal effect) then set current location
+  playPortalEffect(ptype, nodesPos[currentLocation], nodesPos[targetId], ()=> {
+    currentLocation = targetId;
+    addLog(`Teleported to ${targetId}`);
+    drawMap(); drawMiniMap();
+  });
+}
+
+// create trail points as straight line between nodes with small jitter
+function createTrail(from,to,ptype,who){
+  const pFrom = nodesPos[from], pTo = nodesPos[to];
+  const points = [];
+  const steps = 24;
+  for(let i=0;i<=steps;i++){
+    const t = i/steps;
+    const x = pFrom.x*(1-t)+pTo.x*t + (Math.random()-0.5)*6;
+    const y = pFrom.y*(1-t)+pTo.y*t + (Math.random()-0.5)*6;
+    points.push({x,y});
+  }
+  return {id:uid('trail_'), from, to, ptype, who, ts:Date.now(), points};
+}
+
+function randomPortalType(){
+  return PORTAL_TYPES[Math.floor(Math.random()*PORTAL_TYPES.length)];
+}
+
+function playPortalEffect(ptype, posFrom, posTo, cb){
+  // show a simple animated tunnel on multiverseMap from posFrom to posTo
+  const frames = 40; let f=0;
+  function frame(){
+    // draw faded overlay
+    drawMap();
+    const t = f/frames;
+    // interpolate
+    const ix = posFrom.x*(1-t)+posTo.x*t;
+    const iy = posFrom.y*(1-t)+posTo.y*t;
+    // draw expanding circle
+    mapCtx.beginPath();
+    mapCtx.strokeStyle = ptype.color;
+    mapCtx.lineWidth = 6 * (1 - t);
+    mapCtx.globalAlpha = 0.7 * (1 - t);
+    mapCtx.arc(ix, iy, 20 + t*100, 0, Math.PI*2);
+    mapCtx.stroke();
+    mapCtx.globalAlpha = 1;
+    f++;
+    if(f<=frames){
+      requestAnimationFrame(frame);
+    } else {
+      drawMap();
+      if(cb) cb();
+    }
+}
+    frame();
+    }
+function initiateTravel(who, targetId){
+  if(who === targetId){
+    alert("You are already at " + targetId);
+    return;
+  }
+    const ptype = randomPortalType();
+    const trail = createTrail(who, targetId, ptype, who);
+    trails.push(trail); saveTrails();
+    playPortalEffect(ptype, nodesPos[who], nodesPos[targetId], ()=> {
+      currentLocation = targetId;
+      addLog(`${who} traveled to ${targetId}`);
+      drawMap(); drawMiniMap();
+    });
+}
+
+function saveTrails(){
+  saveJSON(STORAGE_KEYS.TRAILS, trails);
+}
+function saveAuras(){
+  saveJSON(STORAGE_KEYS.AURAS, auras);
+}
+function saveNodesPos(){
+  saveJSON(STORAGE_KEYS.NODES_POS, nodesPos);
+}
+function addLog(msg){
+  const time = new Date().toLocaleTimeString();
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerText = `[${time}] ${msg}`;
+  mainLog.prepend(div);
+  mainBubble.innerText = msg;
+}
+function shoutFrom(person){
+  addShout(person);
+  addLog(`${person} shouts!`);
+}
+function cryFrom(person){
+  addCry(person);
+  addLog(`${person} cries.`);
+}
+function startSolarSimulation(canvas, id, isHub=false){
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let angle = 0;
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // draw central star
+    ctx.fillStyle = isHub? 'orange' : 'yellow';
+    ctx.beginPath();
+    ctx.arc(150,150,30,0,Math.PI*2);
+    ctx.fill();
+    // draw orbiting planet
+    const x = 150 + Math.cos(angle)*100;
+    const y = 150 + Math.sin(angle)*100;
+    ctx.fillStyle = isHub? 'lightblue' : 'blue';
+    ctx.beginPath();
+    ctx.arc(x,y,15,0,Math.PI*2);
+    ctx.fill();
+    angle += 0.03;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+// --------------------------- Shout and Cry ---------------------------
+function addCry(person) {
+        let cryText = "";
+        switch(person) {
+            case 'dung': cryText = "😭 Dung Ngo Tuan is crying loudly..."; break;
+            case 'hai': cryText = "😭 Pham Hoang Hai cries with emotion..."; break;
+            case 'bang': cryText = "😭 Nguyen Khanh Bang tears up..."; break;
+            case 'tung': cryText = "😭 Nguyen Minh Tung is crying..."; break;
+            case 'duc': cryText = "😭 Pham Duc Minh can't hold back tears..."; break;
+        }
+        const div = document.createElement('div');
+        div.className = 'shout';
+        div.innerText = cryText;
+        document.getElementById('log-' + person).prepend(div);
+        }
+    
+        function addShout(person) {
+        let shoutText = "";
+        switch(person) {
+            case 'dung': shoutText = "📢 Dung Ngo Tuan shouts into his universe!"; break;
+            case 'hai': shoutText = "📢 Pham Hoang Hai roars across the galaxies!"; break;
+            case 'bang': shoutText = "📢 Nguyen Khanh Bang screams into the void!"; break;
+            case 'tung': shoutText = "📢 Nguyen Minh Tung bellows through space!"; break;
+            case 'duc': shoutText = "📢 Pham Duc Minh yells into the multiverse!"; break;
+        }
+        const div = document.createElement('div');
+        div.className = 'shout';
+        div.innerText = shoutText;
+        document.getElementById('log-' + person).prepend(div);
+        }
+// --------------------------- Global Controls ---------------------------
+document.getElementById('playAll').onclick = ()=>{
+  addLog("▶ All universes are now active.");
+};
+document.getElementById('pauseAll').onclick = ()=>{
+  addLog("⏸ All universes are now paused.");
+};
+document.getElementById('randomAll').onclick = ()=>{
+  const p = PEOPLE[Math.floor(Math.random()*PEOPLE.length)];
+  shoutFrom(p.id);
+};
+document.getElementById('addPhrase').onclick = ()=>{
+  const np = document.getElementById('newPhrase');
+  const v = np.value.trim();
+  if(v){
+    phrases.push(v);
+    np.value = '';
+    addLog(`Added new phrase: "${v}"`);
+  }
+};
+document.getElementById('toggleMap').onclick = ()=>{
+  const mapDiv = multiverseMap.parentElement;
+  if(mapDiv.style.display==='none'){
+    mapDiv.style.display='block';
+    document.getElementById('toggleMap').innerText = '🌌 Toggle Multiverse Map';
+  } else {
+    mapDiv.style.display='none';
+    document.getElementById('toggleMap').innerText = '🪐 Show Multiverse Map';
+  }
+};
+// --------------------------- Shoutbox Animation (for main log) ---------------------------
+let shouts = [
+  "Hello from the multiverse!", "Exploring new dimensions!", "Cosmic vibes only!", "Traveling through space and time!",
+  "😂🔥🌸🤯🎶✨ (≧▽≦)", "(╯°□°）╯︵ ┻━┻", "(｡♥‿♥｡)", "(づ｡◕‿‿◕｡)づ",
+  "To infinity and beyond!", "Stargazing tonight", "Wishing upon a star", "Lost in the galaxy",
+  "Just a small step for me, a giant leap for mankind", "The universe is vast and full of wonders",
+  "Feeling the cosmic energy", "Embracing the unknown", "Chasing shooting stars",
+  "The stars are calling", "Dancing among the constellations", "Living my best cosmic life",
+  "宇宙の果てまで行こう！", "星空の下で"];
+function randomShout(){
+    const phrase = phrases[Math.floor(Math.random()*phrases.length)];
+    addLog(phrase);
+    }
+setInterval(randomShout, 15000); // every 15 seconds
+// --------------------------- Tooltip for trails ---------------------------
+multiverseMap.addEventListener('mousemove', (e)=>{
+    const rect = multiverseMap.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    // check if near any trail
+    let found = null;
+    trails.forEach(t=>{
+        if(found) return;
+        for(let p of t.points){
+        const dx = p.x - mx;
+        const dy = p.y - my;
+        if(dx*dx + dy*dy < 100){ // within 10px
+            found = t; break;
+        }
+        }
+    });
+    if(found){
+        tooltip.style.display='block';
+        tooltip.style.left = (e.pageX + 12) + 'px';
+        tooltip.style.top = (e.pageY + 12) + 'px';
+        const fromName = found.from===HUB_ID? 'Central Hub' : PEOPLE.find(p=>p.id===found.from).name;
+        const toName = found.to===HUB_ID? 'Central Hub' : PEOPLE.find(p=>p.id===found.to).name;
+        const timeStr = new Date(found.ts).toLocaleString();
+        tooltip.innerHTML = `<strong>Trail</strong><br>From: ${fromName}<br>To: ${toName}<br>Type: ${found.ptype.key}<br>By: ${found.who}<br>At: ${timeStr}`;
+    } else {
+        tooltip.style.display='none';
+    }
+    });
+multiverseMap.addEventListener('mouseleave', ()=>{
+    tooltip.style.display='none';
+    });
+miniMapCanvas.addEventListener('mousemove', (e)=>{
+    const rect = miniMapCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    // check if near any node
+    let found = null;
+    Object.keys(nodesPos).forEach(k=>{
+        if(found) return;
+        const p = nodesPos[k];
+        // scale to mini map
+        const w = miniMapCanvas.clientWidth, h = miniMapCanvas.clientHeight;
+        let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+        Object.values(nodesPos).forEach(np=>{if(np.x<minx)minx=np.x; if(np.y<miny)miny=np.y; if(np.x>maxx)maxx=np.x; if(np.y>maxy)maxy=np.y;});
+        const pad=20;
+        const sx = (w-2*pad)/(maxx-minx || 1);
+        const sy = (h-2*pad)/(maxy-miny || 1);
+        const s = Math.min(sx,sy);
+        const px = pad + (p.x - minx)*s;
+        const py = pad + (p.y - miny)*s;
+        const dx = px - mx;
+        const dy = py - my;
+        if(dx*dx + dy*dy < 64){ // within 8px
+            found = k; 
+        }
+    });
+    if(found){
+        tooltip.style.display='block';
+        tooltip.style.left = (e.pageX + 12) + 'px';
+        tooltip.style.top = (e.pageY + 12) + 'px';
+        const name = found===HUB_ID? 'Central Hub' : PEOPLE.find(p=>p.id===found).name;
+        tooltip.innerHTML = `<strong>${name}</strong><br>Click to visit`;
+    } else {
+        tooltip.style.display='none';
+    }
+    });
+miniMapCanvas.addEventListener('click', (e)=>{
+    const rect = miniMapCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    // check if near any node
+    let found = null;
+    Object.keys(nodesPos).forEach(k=>{
+        if(found) return;
+        const p = nodesPos[k];
+        // scale to mini map
+        const w = miniMapCanvas.clientWidth, h = miniMapCanvas.clientHeight;
+        let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+        Object.values(nodesPos).forEach(np=>{if(np.x<minx)minx=np.x; if(np.y<miny)miny=np.y; if(np.x>maxx)maxx=np.x; if(np.y>maxy)maxy=np.y;});
+        const pad=20;
+        const sx = (w-2*pad)/(maxx-minx || 1);
+        const sy = (h-2*pad)/(maxy-miny || 1);
+        const s = Math.min(sx,sy);
+        const px = pad + (p.x - minx)*s;
+        const py = pad + (p.y - miny)*s;
+        const dx = px - mx;
+        const dy = py - my;
+        if(dx*dx + dy*dy < 64){ // within 8px
+            found = k; 
+        }
+    });
+    if(found){
+        teleportTo(found);
+    }
+    });
+// --------------------------- Aura management ---------------------------
+function setAura(person, ptype){
+  auras[person] = {key:ptype.key, color:ptype.color};
+  saveAuras();
+  updateAuraDisplay(person);
+  drawMap(); drawMiniMap();
+}
+function updateAuraDisplay(person){
+  const el = document.getElementById('aura-'+person);
+  if(auras[person]){
+    el.innerText = `Aura: ${auras[person].key}`;
+    el.style.color = auras[person].color;
+  } else {
+    el.innerText = '';
+  }
+}
+// initialize aura displays
+[HUB_ID, ...PEOPLE.map(p=>p.id)].forEach(id=>updateAuraDisplay(id));
+// --------------------------- Random Supernova Events at Hub ---------------------------
+function triggerSupernova(){
+  // only at hub
+  if(currentLocation !== HUB_ID) return;
+  const ptype = randomPortalType();
+  // set hub aura to this portal type
+  setAura(HUB_ID, ptype);
+  addLog(`💥 Supernova event! Hub aura changed to ${ptype.key}`);
+  // notify listeners
+  hubSupernovaListeners.forEach(fn=>fn(ptype));
+}
+setInterval(()=>{
+  if(Math.random()<0.3){ // 30% chance every minute
+    triggerSupernova();
+  }
+}, 60000); // every 60 seconds
+// --------------------------- End of script ---------------------------
+</script>
+</body>
+</html>    

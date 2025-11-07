@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DNA Compliments Symphony</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7dd3fc;--muted:#94a3b8;--glass: rgba(255,255,255,0.04)}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: linear-gradient(180deg,#071025 0%, #071a2a 60%); color:#e6eef8}
+    .app{max-width:1200px;margin:24px auto;padding:20px;display:grid;grid-template-columns: 420px 1fr;gap:18px}
+    .card{background: black;border-radius:14px;padding:16px;box-shadow:0 6px 30px rgba(3,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1{margin:0 0 6px;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    /* left column */
+    .left{display:flex;flex-direction:column;gap:14px}
+    .dna-wrap{height:380px;display:flex;align-items:center;justify-content:center}
+    /* DNA helix */
+    .helix{width:220px;height:340px;position:relative}
+    .strand{position:absolute;left:50%;transform:translateX(-50%);width:6px;border-radius:6px;background:linear-gradient(180deg,#76e4f7,#7c3aed);height:100%}
+    .base-pair{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;justify-content:center}
+    .pair-line{width:120px;height:3px;background:linear-gradient(90deg,#60a5fa,#f472b6);border-radius:6px;opacity:0.95}
+    .name-bubble{background:var(--glass);padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(255,255,255,0.04)}
+    /* animated positions */
+    .base-pair{animation:swirl 6s linear infinite}
+    @keyframes swirl{
+      0%{transform:translateX(-50%) rotate(0deg) translateY(-150px)}
+      25%{transform:translateX(-50%) rotate(90deg) translateY(-50px)}
+      50%{transform:translateX(-50%) rotate(180deg) translateY(60px)}
+      75%{transform:translateX(-50%) rotate(270deg) translateY(160px)}
+      100%{transform:translateX(-50%) rotate(360deg) translateY(-150px)}
+    }
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:10px;color:var(--accent);cursor:pointer}
+    .btn.ghost{color:var(--muted)}
+
+    /* right column */
+    .grid-right{display:grid;grid-template-rows:auto auto 1fr;gap:12px}
+    .panel{display:flex;flex-direction:column;gap:10px}
+
+    /* inbox/drafts */
+    .inbox-list{max-height:220px;overflow:auto;padding:6px;display:flex;flex-direction:column;gap:8px}
+    .msg{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.02)}
+    .row{display:flex;gap:8px;align-items:center}
+
+    /* soul intersections */
+    .soul-map{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .soul-card{min-height:90px;border-radius:10px;padding:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02)}
+
+    /* timers and stadium */
+    .timer{font-weight:700;font-size:24px}
+    .stadium{height:150px;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(180deg,#08303f,#05222a)}
+    .stadium .field{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;height:70%;border-radius:8px;background:linear-gradient(180deg,#0b6b3a,#0a8c4c);box-shadow:inset 0 -10px 30px rgba(0,0,0,0.4)}
+
+    /* karaoke */
+    .karaoke-lyrics{min-height:80px;padding:8px;border-radius:8px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.015));font-weight:600}
+    .lyric-line{opacity:0.45}
+    .lyric-line.active{opacity:1;color:#fff}
+
+    /* shower */
+    .shower{height:120px;border-radius:10px;padding:8px;background:linear-gradient(180deg,#072033,#071a22);display:flex;align-items:center;justify-content:center}
+    .water{width:6px;height:80px;background:linear-gradient(180deg,#cfefff,#8fd3ff);border-radius:6px;animation:drip 0.6s linear infinite}
+    @keyframes drip{0%{transform:translateY(-10px);opacity:0.2}50%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0.1}}
+
+    footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+
+    /* responsive */
+    @media (max-width:980px){.app{grid-template-columns:1fr; padding:12px} .dna-wrap{height:260px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="left">
+      <div class="card">
+        <h1>DNA Compliments Symphony</h1>
+        <p class="lead">A playful interactive site where names, pandas, phrases, and heart systems intertwine — soul intersections, dreamlight and more.</p>
+        <div style="height:14px"></div>
+        <div class="dna-wrap">
+          <div class="helix" id="helix">
+            <div class="strand" style="left:25%"></div>
+            <div class="strand" style="left:75%"></div>
+            <!-- base pairs inserted by JS -->
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn" id="shuffleBtn">Shuffle Phrases</button>
+          <button class="btn" id="intersectBtn">Show Soul Intersections</button>
+          <button class="btn ghost" id="dreamlightBtn">Toggle Dreamlight</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h1>Inbox & Drafts</h1>
+        <div class="row">
+          <input id="msgInput" placeholder="Write a compliment or draft..." style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit" />
+          <button class="btn" id="saveDraft">Save Draft</button>
+          <button class="btn" id="sendMsg">Send</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" id="showInbox">Inbox</button>
+          <button class="btn ghost" id="showDrafts">Drafts</button>
+          <button class="btn ghost" id="clearStorage">Clear</button>
+        </div>
+        <div class="inbox-list" id="list"></div>
+      </div>
+
+      <div class="card">
+        <h1>Calm your heart</h1>
+        <p class="lead">Breathing guide & ambient generator</p>
+        <div class="row">
+          <button class="btn" id="breatheBtn">Start 4-4-6 Breath</button>
+          <button class="btn ghost" id="stopBreathe">Stop</button>
+        </div>
+        <div id="breathVisual" style="height:80px;display:flex;align-items:center;justify-content:center"></div>
+      </div>
+    </div>
+
+    <div class="grid-right">
+      <div class="card panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h1>Soul Intersections</h1>
+            <p class="lead">Where DNA compliments overlap and form dreamlight.</p>
+          </div>
+          <div style="text-align:right">
+            <div class="timer" id="studyTimer">03:00:00</div>
+            <div style="font-size:12px;color:var(--muted)">3-hour study session</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn" id="startStudy">Start Study</button>
+          <button class="btn ghost" id="stopStudy">Stop</button>
+          <button class="btn" id="stadiumBtn">Ra sân vận động Mỹ Đình</button>
+        </div>
+
+        <div style="margin-top:12px" class="soul-map" id="soulMap">
+          <!-- dynamic soul cards -->
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h1>Karaoke & Showering System</h1>
+        <div style="display:grid;grid-template-columns:1fr 280px;gap:12px">
+          <div>
+            <div class="karaoke-lyrics" id="lyricsBox">
+              <div class="lyric-line" data-line="0">You are beautiful, you are beautiful — sing it loud.</div>
+              <div class="lyric-line" data-line="1">Ôi dồi ôi, em chống đẩy đáng yêu quá mất thôi</div>
+              <div class="lyric-line" data-line="2">Ôi dồi ôi, em chơi đuổi bắt trốn tìm đáng yêu quá mất thôi</div>
+              <div class="lyric-line" data-line="3">Em đừng trẩu nữa — gentle and kind.</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn" id="singBtn">Sing (Speech)</button>
+              <button class="btn ghost" id="stopSing">Stop</button>
+              <button class="btn" id="autoKaraoke">Auto Highlight</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="shower" id="shower">
+              <div style="text-align:center">
+                <div id="showerState">Shower: Off</div>
+                <div style="height:8px"></div>
+                <div class="water" id="waterAnim" style="display:none;margin:0 auto"></div>
+                <div style="height:8px"></div>
+                <div style="display:flex;gap:8px;justify-content:center">
+                  <button class="btn" id="toggleShower">Toggle Shower</button>
+                  <button class="btn ghost" id="showerSong">Play Shower Song</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h1>Extras & Diagnostics</h1>
+        <p class="lead">Live log & quick actions</p>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="btn" id="logCompliments">Log Compliments</button>
+          <button class="btn ghost" id="downloadState">Download State</button>
+        </div>
+        <pre id="log" style="height:160px;overflow:auto;background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;color:var(--muted)"></pre>
+      </div>
+    </div>
+
+    <footer class="card">Made with dreamlight, soul intersections and a tiny panda heart ❤️</footer>
+  </div>
+
+  <script>
+    /***** Data model *****/
+    const people = [
+      'Thuy Dung', 'Nguyen Khanh Bang 🥹', 'Nguyen Minh Tung', 'Nguyen Phuong Anh', 'Tran Khoi Nguyen', 'Pandas', 'Mrudav Prashant Mehta', 'Tran Do Quyen', 'Ngoc Truc 🤣', 'Trinh Ngoc Hung 🤣', 'Bui Huyen Mai', 'Nguyen Thi Thu Ha', 'Nguyen Thi Minh Chau', '😽😽😽', 'Pham Thi Thu Ha', "Le Thi Minh", "☠️", '😀', '😍😍😍', '‿︵‿︵‿ヽ(°□° )ノ︵‿︵‿︵', '[̲̅$̲̅(̲̅ ͡° ͜ʖ ͡°̲̅)̲̅$̲̅]', 'Tu Ngoc', 'Tran Thi Thanh', '	♡( ◡‿◡ )', 'Le Van Bao', '(◕‿◕)', '＼(≧▽≦)／', '☆*:.｡.o(≧▽≦)o.｡.:*☆', 'Aryan Panicker', 'Le Trong Tam', 'Tran Hoang Nam', "🥶", 'Ha Anh Tuan', '🤓', 'Uwi Tenpen', 'Gennady Korotkevich', 'No Nut November', '	٩(◕‿◕｡)۶', 'Tran Van Trung', 'Nghiem Minh Hieu', 'Nobita', 'Pham Van Sy', 'Doraemon', "Duc Viet Bui", 'Chicken', '🥺', 'Nguyen Van An 😌', 'Le Lanh Loi 🙃', "Nguyen Tung Quan 🥸", "Nguyen Dinh Huy 🥸", "Nguyen Le Duy 🥸", "Anh Tu 🥸", "Erik Thanh", "🤩🤩🤩", "Nguyen Quang Huy", "Nguyen Quang Vinh", "Nguyen Quang Duy", "Nguyen Hoang Anh"
+    ];
+    const phrases = ["OOO","XXX","GG","You are beautiful","Ôi dồi ôi, em chống đẩy đáng yêu quá mất thôi","Ôi dồi ôi, em chơi đuổi bắt trốn tìm đáng yêu quá mất thôi","Ôi dồi ôi, em chơi XO đáng yêu quá mất thôi","Em đừng trẩu nữa"]
+
+    /***** HELIX UI BUILD *****/
+    const helix = document.getElementById('helix');
+    function buildHelix(){
+      // clear existing base-pairs
+      [...helix.querySelectorAll('.base-pair')].forEach(n=>n.remove());
+      for(let i=0;i<9;i++){
+        const bp = document.createElement('div'); bp.className='base-pair';
+        bp.style.animationDelay = (i*0.4)+'s';
+        bp.style.top = (10 + i*36) + 'px';
+        // left name and right name
+        const left = document.createElement('div'); left.className='name-bubble'; left.textContent = people[i%people.length];
+        const right = document.createElement('div'); right.className='name-bubble'; right.textContent = people[(i+3)%people.length];
+        const line = document.createElement('div'); line.className='pair-line';
+        bp.appendChild(left); bp.appendChild(line); bp.appendChild(right);
+        helix.appendChild(bp);
+      }
+    }
+    buildHelix();
+
+    /***** Shuffle phrases and apply compliments to DNA *****/
+    function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+
+    const listEl = document.getElementById('list');
+    function renderList(){
+      listEl.innerHTML='';
+      const inbox = JSON.parse(localStorage.getItem('dna_inbox')||'[]');
+      const drafts = JSON.parse(localStorage.getItem('dna_drafts')||'[]');
+      const showing = localStorage.getItem('dna_view')||'inbox';
+      const arr = showing==='inbox'?inbox:drafts;
+      if(arr.length===0){ listEl.innerHTML='<div style="color:var(--muted)">No messages</div>'; return }
+      arr.slice().reverse().forEach(m=>{
+        const d = document.createElement('div'); d.className='msg';
+        const who = document.createElement('div'); who.style.fontSize='12px'; who.style.color='var(--accent)'; who.textContent = m.to || 'Anonymous';
+        const body = document.createElement('div'); body.style.marginTop='6px'; body.textContent = m.text;
+        d.appendChild(who); d.appendChild(body);
+        listEl.appendChild(d);
+      })
+    }
+    renderList();
+
+    document.getElementById('saveDraft').onclick = ()=>{
+      const txt = document.getElementById('msgInput').value.trim(); if(!txt) return;
+      const drafts = JSON.parse(localStorage.getItem('dna_drafts')||'[]'); drafts.push({text:txt, to:'Draft'}); localStorage.setItem('dna_drafts',JSON.stringify(drafts)); document.getElementById('msgInput').value=''; localStorage.setItem('dna_view','drafts'); renderList(); log('Draft saved')
+    }
+    document.getElementById('sendMsg').onclick = ()=>{
+      const txt = document.getElementById('msgInput').value.trim(); if(!txt) return;
+      const inbox = JSON.parse(localStorage.getItem('dna_inbox')||'[]'); inbox.push({text:txt,to:people[Math.floor(Math.random()*people.length)]}); localStorage.setItem('dna_inbox',JSON.stringify(inbox)); document.getElementById('msgInput').value=''; localStorage.setItem('dna_view','inbox'); renderList(); log('Sent compliment')
+    }
+    document.getElementById('showInbox').onclick = ()=>{ localStorage.setItem('dna_view','inbox'); renderList(); }
+    document.getElementById('showDrafts').onclick = ()=>{ localStorage.setItem('dna_view','drafts'); renderList(); }
+    document.getElementById('clearStorage').onclick = ()=>{ if(confirm('Clear saved inbox & drafts?')){localStorage.removeItem('dna_inbox');localStorage.removeItem('dna_drafts');renderList();log('Cleared storage')}}
+
+    /***** Soul intersections map *****/
+    const soulMap = document.getElementById('soulMap');
+    function renderSoulMap(){
+      soulMap.innerHTML='';
+      for(let i=0;i<9;i++){
+        const card = document.createElement('div'); card.className='soul-card';
+        const title = document.createElement('div'); title.style.fontWeight=700; title.textContent = people[i];
+        const sub = document.createElement('div'); sub.style.fontSize='13px'; sub.style.color='var(--muted)'; sub.style.marginTop='6px';
+        const compliment = phrases[(i+Math.floor(Math.random()*phrases.length))%phrases.length];
+        sub.textContent = compliment;
+        // dreamlight overlay
+        const light = document.createElement('div'); light.style.marginTop='10px'; light.style.height='14px'; light.style.background='linear-gradient(90deg, rgba(125,211,252,0.06), rgba(124,58,237,0.06))'; light.style.borderRadius='6px';
+        card.appendChild(title); card.appendChild(sub); card.appendChild(light);
+        soulMap.appendChild(card);
+      }
+    }
+    renderSoulMap();
+
+    /***** Buttons: shuffle and intersections *****/
+    document.getElementById('shuffleBtn').onclick = ()=>{
+      shuffleArray(phrases);
+      renderSoulMap();
+      animateHelixPhrases();
+      log('Phrases shuffled')
+    }
+    const logEl = document.getElementById('log');
+    function log(s){ const t = new Date().toLocaleTimeString(); logEl.textContent = `[${t}] ${s}\n` + logEl.textContent }
+
+    function animateHelixPhrases(){
+      const pairs = helix.querySelectorAll('.base-pair');
+      pairs.forEach((bp,idx)=>{
+        const text = phrases[idx % phrases.length];
+        const left = bp.querySelectorAll('.name-bubble')[0];
+        const right = bp.querySelectorAll('.name-bubble')[1];
+        // append ephemeral phrase
+        const frag = document.createElement('div'); frag.className='name-bubble'; frag.style.marginTop='8px'; frag.textContent = text;
+        frag.style.position='absolute'; frag.style.left='50%'; frag.style.transform='translateX(-50%)'; frag.style.top = (parseInt(bp.style.top||0)+24)+'px';
+        frag.style.opacity='0'; frag.style.transition='all 600ms'; helix.appendChild(frag);
+        setTimeout(()=>{ frag.style.opacity='1'; frag.style.transform='translateX(-50%) translateY(-6px)'; }, 50);
+        setTimeout(()=>{ frag.style.opacity='0'; frag.remove(); }, 2600);
+      })
+    }
+
+    document.getElementById('intersectBtn').onclick = ()=>{
+      // show combined compliments in center
+      const center = document.createElement('div'); center.className='card'; center.style.position='absolute'; center.style.left='50%'; center.style.top='8px'; center.style.transform='translateX(-50%)'; center.style.zIndex=100; center.style.maxWidth='620px';
+      center.innerHTML = `<div style='display:flex;justify-content:space-between;align-items:center'><strong>Soul Intersection — Dreamlight</strong><button id='closeX' class='btn ghost'>Close</button></div><div style='margin-top:8px' id='intersectionContent'></div>`;
+      document.body.appendChild(center);
+      const content = center.querySelector('#intersectionContent');
+      // combine three random people and three phrases
+      const p = shuffleArray([...people]).slice(0,3);
+      const ph = shuffleArray([...phrases]).slice(0,3);
+      content.innerHTML = `<div style='font-weight:700'>${p.join(' ✦ ')}</div><div style='margin-top:8px;color:var(--muted)'>${ph.map(x=>'“'+x+'”').join(' • ')}</div><div style='margin-top:10px;color:var(--accent)'>Dreamlight intensity: ${Math.floor(Math.random()*100)}%</div>`;
+      center.querySelector('#closeX').onclick = ()=>center.remove();
+      log('Displayed soul intersection')
+    }
+
+    // dreamlight toggle
+    let dreamlightOn=false;
+    document.getElementById('dreamlightBtn').onclick = ()=>{
+      dreamlightOn = !dreamlightOn;
+      document.body.style.background = dreamlightOn ? 'radial-gradient(circle at 10% 20%, rgba(124,58,237,0.12), rgba(7,16,36,1) 40%), linear-gradient(180deg,#071025 0%, #071a2a 60%)' : 'linear-gradient(180deg,#071025 0%, #071a2a 60%)';
+      log('Dreamlight ' + (dreamlightOn?'on':'off'));
+    }
+
+    /***** Breathe guide *****/
+    let breatheInterval=null;
+    document.getElementById('breatheBtn').onclick = ()=>{
+      const box = document.getElementById('breathVisual'); box.innerHTML='';
+      const circle = document.createElement('div'); circle.style.width='20px'; circle.style.height='20px'; circle.style.borderRadius='50%'; circle.style.background='linear-gradient(90deg,#7dd3fc,#7c3aed)'; circle.style.opacity=0.9;
+      box.appendChild(circle);
+      let phase=0; breatheInterval = setInterval(()=>{
+        // 4-4-6
+        phase = (phase+1)%14; // breathe cycle length approx
+        const scale = 1 + (Math.sin(phase/14 * Math.PI*2))*0.6;
+        circle.style.transform = `scale(${scale})`;
+      },300);
+      log('Breathing started')
+    }
+    document.getElementById('stopBreathe').onclick = ()=>{ if(breatheInterval){clearInterval(breatheInterval);breatheInterval=null;document.getElementById('breathVisual').innerHTML='';log('Breathing stopped')} }
+
+    /***** Study timer (3 hours) *****/
+    let studyTimerId=null; let remaining = 3*60*60; // seconds
+    function formatTime(s){const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` }
+    document.getElementById('startStudy').onclick = ()=>{
+      if(studyTimerId) return; studyTimerId = setInterval(()=>{ remaining--; document.getElementById('studyTimer').textContent = formatTime(remaining); if(remaining<=0){ clearInterval(studyTimerId); studyTimerId=null; log('Study session complete'); alert('Study session complete — calm your heart.') } },1000);
+      log('Study started')
+    }
+    document.getElementById('stopStudy').onclick = ()=>{ if(studyTimerId){clearInterval(studyTimerId);studyTimerId=null;log('Study stopped')} }
+
+    /***** Stadium button *****/
+    document.getElementById('stadiumBtn').onclick = ()=>{
+      const modal = document.createElement('div'); modal.className='card'; modal.style.position='fixed'; modal.style.left='50%'; modal.style.top='50%'; modal.style.transform='translate(-50%,-50%)'; modal.style.zIndex=200; modal.style.width='640px';
+      modal.innerHTML = `<div style='display:flex;justify-content:space-between;align-items:center'><strong>Vào sân vận động Mỹ Đình</strong><button id='closeSt' class='btn ghost'>Close</button></div><div style='margin-top:12px' class='stadium'><div class='field'></div></div><div style='margin-top:10px;display:flex;gap:8px'><button id='cheer' class='btn'>Cheer</button><button id='wave' class='btn ghost'>Wave</button><button id='seat' class='btn ghost'>Find Seat</button></div><div id='stadLog' style='margin-top:10px;color:var(--muted)'></div>`;
+      document.body.appendChild(modal);
+      modal.querySelector('#closeSt').onclick = ()=>modal.remove();
+      modal.querySelector('#cheer').onclick = ()=>{ modal.querySelector('#stadLog').textContent='The crowd goes WOOO! ⚽'; log('Cheered at Mỹ Đình') }
+      modal.querySelector('#wave').onclick = ()=>{ modal.querySelector('#stadLog').textContent='Waves ripple across stands — dreamlight sparkles.'; log('Wave at stadium') }
+      modal.querySelector('#seat').onclick = ()=>{ modal.querySelector('#stadLog').textContent='Seat found: Section B, Row 12.'; log('Found seat in stadium') }
+      log('Opened stadium modal')
+    }
+
+    /***** Karaoke: speech synthesis + auto highlight *****/
+    let synth = window.speechSynthesis; let utter=null; let autoKaraokeId=null;
+    document.getElementById('singBtn').onclick = ()=>{
+      if(!synth) return alert('Speech synthesis not supported');
+      const lines = [...document.querySelectorAll('.lyric-line')]; let text = lines.map(l=>l.textContent).join('\n');
+      utter = new SpeechSynthesisUtterance(text); utter.rate=0.95; utter.pitch=1; utter.lang='vi-VN';
+      synth.speak(utter); log('Started singing')
+    }
+    document.getElementById('stopSing').onclick = ()=>{ if(synth){synth.cancel(); log('Stopped singing')} }
+    document.getElementById('autoKaraoke').onclick = ()=>{
+      const lines = [...document.querySelectorAll('.lyric-line')]; let idx=0; lines.forEach(l=>l.classList.remove('active'));
+      autoKaraokeId = setInterval(()=>{
+        lines.forEach(l=>l.classList.remove('active'));
+        if(idx>=lines.length){ clearInterval(autoKaraokeId); idx=0; return }
+        lines[idx].classList.add('active'); idx++;
+      },2200);
+      log('Auto karaoke started')
+    }
+
+    /***** Shower system *****/
+    let showerOn=false; let showerSong=null;
+    document.getElementById('toggleShower').onclick = ()=>{
+      showerOn = !showerOn; document.getElementById('showerState').textContent = 'Shower: ' + (showerOn? 'On':'Off'); document.getElementById('waterAnim').style.display = showerOn? 'block':'none'; log('Shower ' + (showerOn?'on':'off'))
+    }
+    document.getElementById('showerSong').onclick = ()=>{
+      if(!showerSong){ showerSong = new Audio(); showerSong.src = 'data:audio/mp3;base64,//uQx'; /* tiny stub: won't play real audio in sandbox but keeps API safe */ }
+      if(showerSong.paused){ showerSong.play().catch(()=>{}); document.getElementById('showerState').textContent='Shower: Playing Song'; log('Shower song play') } else { showerSong.pause(); document.getElementById('showerState').textContent='Shower: On'; log('Shower song pause') }
+    }
+
+    /***** Extras: logging, download state *****/
+    document.getElementById('logCompliments').onclick = ()=>{
+      const inbox = JSON.parse(localStorage.getItem('dna_inbox')||'[]'); log('Inbox count: ' + inbox.length);
+      alert('Logged compliments — check console and live log.');
+    }
+    document.getElementById('downloadState').onclick = ()=>{
+      const state = {inbox: JSON.parse(localStorage.getItem('dna_inbox')||'[]'), drafts: JSON.parse(localStorage.getItem('dna_drafts')||'[]'), phrases};
+      const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='dna-state.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); log('Downloaded state')
+    }
+
+    /***** small helpers *****/
+    function animateInitial(){ animateHelixPhrases(); }
+    animateInitial();
+
+  </script>
+</body>
+</html>

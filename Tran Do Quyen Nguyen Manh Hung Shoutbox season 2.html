@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tran Đỗ Quyên & Nguyen Manh Hung — Shoutbox</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#7dd3fc; --glass: rgba(255,255,255,0.03);
+      --left:#ffd7a8; --right:#a7f3d0;
+      --mono: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:var(--mono);background:linear-gradient(180deg,#071022 0%, #071a2e 60%), radial-gradient(600px 300px at 10% 10%, rgba(125,211,252,0.06), transparent), radial-gradient(500px 250px at 90% 90%, rgba(167,243,208,0.03), transparent);color:#e6eef8}
+    header{padding:28px 32px;text-align:center}
+    h1{margin:0;font-size:clamp(20px,3.2vw,34px);letter-spacing:0.6px}
+    .subtitle{opacity:0.8;margin-top:6px;font-size:14px}
+    .stage{display:grid;grid-template-columns:1fr 360px 1fr;gap:20px;align-items:start;padding:30px;max-width:1200px;margin:24px auto}
+    .card{background:linear-gradient(180deg,var(--card), #081223);padding:18px;border-radius:14px;box-shadow:0 6px 30px rgba(2,6,23,0.6);min-height:280px}
+    .actor{display:flex;gap:12px;align-items:flex-start}
+    .avatar{width:84px;height:84px;border-radius:14px;background:var(--glass);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:18px}
+    .name{font-weight:700}
+    .bubble{margin-top:8px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));padding:12px 14px;border-radius:12px;max-width:340px;position:relative;border:1px solid rgba(255,255,255,0.03)}
+    .bubble.left{border-left:4px solid rgba(255,167,38,0.12)}
+    .bubble.right{border-left:4px solid rgba(59,130,246,0.12)}
+    .bubble::after{content:'';position:absolute;bottom:-8px;left:20px;border:8px solid transparent;border-top-color:rgba(255,255,255,0.02)}
+    .controls{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+    .controls .display{background:var(--glass);padding:16px;border-radius:10px;text-align:center}
+    .controls button{padding:10px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#60a5fa);color:#062024;font-weight:700;cursor:pointer}
+    .controls .secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent);padding:9px}
+    .controls input[type='text']{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .controls .small{font-size:13px;opacity:0.85}
+    .log{max-height:300px;overflow:auto;padding:12px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03)}
+    .msg{padding:8px;border-radius:8px;margin-bottom:8px}
+    .msg.left{background:linear-gradient(90deg, rgba(255,215,160,0.06), transparent);border:1px solid rgba(255,167,38,0.06)}
+    .msg.right{background:linear-gradient(90deg, rgba(167,243,208,0.06), transparent);border:1px solid rgba(34,197,94,0.04)}
+    footer{max-width:1200px;margin:20px auto;text-align:center;color:rgba(230,238,248,0.6);font-size:13px}
+    .bubble.shout{animation:pop 420ms cubic-bezier(.2,.9,.3,1)}
+    @keyframes pop{0%{transform:scale(.96);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1)} }
+    .confetti{pointer-events:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:999}
+    @media (max-width:880px){.stage{grid-template-columns:1fr;gap:12px;padding:18px}.controls{order:3}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Shoutbox: Tran Đỗ Quyên ↔ Nguyen Manh Hung</h1>
+    <div class="subtitle">They keep shouting phrases, one after another — fun, silly and fast. Now with 1000+ emojis & kaomoji 🎉 (≧▽≦) ✨🔥😆🐱🍰🌍🎶💡❤️💯</div>
+  </header>
+
+  <main class="stage">
+    <section class="card" id="leftCard">
+      <div class="actor">
+        <div class="avatar">TĐQ</div>
+        <div>
+          <div class="name">Trần Đỗ Quyên</div>
+          <div class="bubble left" id="leftBubble">Click Play to start</div>
+        </div>
+      </div>
+      <hr style="opacity:.04;margin:16px 0">
+      <div class="small">Recent shouts</div>
+      <div class="log" id="leftLog"></div>
+    </section>
+
+    <aside class="card controls" id="controls">
+      <div class="display">
+        <div style="font-weight:800;font-size:18px">Controls</div>
+        <div class="small" style="margin-top:6px">Mode: <span id="mode">alternate</span></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button id="playBtn">▶ Play</button>
+        <button class="secondary" id="pauseBtn">⏸ Pause</button>
+        <button class="secondary" id="randBtn">🔀 Randomize</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="newPhrase" type="text" placeholder="Add custom phrase (press Enter)" />
+        <button class="secondary" id="addBtn">➕</button>
+      </div>
+      <div style="margin-top:12px">
+        <div class="small">Shout speed (ms)</div>
+        <input id="speed" type="range" min="400" max="2500" value="1100" />
+      </div>
+      <div style="margin-top:12px">
+        <div class="small">Shout log (global)</div>
+        <div class="log" id="globalLog"></div>
+      </div>
+    </aside>
+
+    <section class="card" id="rightCard">
+      <div class="actor" style="flex-direction:row-reverse;text-align:right">
+        <div class="avatar">NMH</div>
+        <div style="text-align:left">
+          <div class="name">Nguyen Manh Hung</div>
+          <div class="bubble right" id="rightBubble">Click Play to start</div>
+        </div>
+      </div>
+      <hr style="opacity:.04;margin:16px 0">
+      <div class="small">Recent shouts</div>
+      <div class="log" id="rightLog"></div>
+    </section>
+  </main>
+
+  <div class="confetti" id="confetti"></div>
+
+  <footer>
+    Tip: press Play, or add your own funny phrase with emojis & kaomoji ✨😎 (づ｡◕‿‿◕｡)づ
+  </footer>
+
+  <script>
+    const emojis = "😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🥳🤩🤗🤔🤭🤫🤥😶😐😑😏😒🙄😬😌😔😪🤤😴😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥺😭😱😨😰😥😓🤗😇😈👿👹👺🤡💩👻💀☠️👽👾🤖🎃🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🙈🙉🙊🐒🐔🐧🐦🐤🐣🐥🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🦟🦗🐢🐍🦎🐙🦑🦐🦞🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🐘🦏🐪🐫🦒🐃🐂🐄🐎🐖🐏🐑🦙🐐🦌🐕‍🦺🐩🐈🐓🦃🕊️🐇🐁🐀🐿️🦔".repeat(5);
+    const kaomoji = [
+      "(≧▽≦)", "(⌐■_■)", "(づ｡◕‿‿◕｡)づ", "(╯°□°）╯︵ ┻━┻", "¯\\_(ツ)_/¯", "(●'◡'●)", "(✿◠‿◠)", "(¬‿¬)", "(ಥ﹏ಥ)", "ʕ•ᴥ•ʔ"
+    ];
+
+    const phrases = [
+      "Awww...",
+      "Ăn cá",
+      "Ăn bánh trung thu",
+      "Tìm buýt",
+      "Tìm áo",
+      "Tìm nhà",
+      "Hello world",
+      "Mong cho Nguyen Manh Hung sướng hơn khoảnh khắc sướng nhất của Trần Đỗ Queen",
+      "Mong cho Trần Đỗ Queen sướng hơn khoảnh khắc sướng nhất của Nguyen Manh Hung",
+      "Sau đó cả 2 người lại tiếp tục mong như thế cho cả dòng họ xong ra bãi biển ăn bánh nướng bánh mì kẹp thịt, kẹo dẻo",
+      "Where are you now???",
+      "Mrudav Prashant Mehta",
+      "1+1=3",
+      emojis,
+      ...kaomoji
+    ];
+
+    const leftBubble = document.getElementById('leftBubble');
+    const rightBubble = document.getElementById('rightBubble');
+    const leftLog = document.getElementById('leftLog');
+    const rightLog = document.getElementById('rightLog');
+    const globalLog = document.getElementById('globalLog');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const randBtn = document.getElementById('randBtn');
+    const addBtn = document.getElementById('addBtn');
+    const newPhrase = document.getElementById('newPhrase');
+    const speedRange = document.getElementById('speed');
+    const modeEl = document.getElementById('mode');
+
+    let interval = null;
+    let playing = false;
+    let turn = 0;
+    let order = [...Array(phrases.length).keys()];
+
+    function randomizeOrder(){order = order.sort(()=>Math.random()-0.5);}
+    function shout(whoIdx, text){
+      const time = new Date().toLocaleTimeString();
+      const bubble = whoIdx===0?leftBubble:rightBubble;
+      bubble.textContent = text;
+      bubble.classList.remove('shout'); void bubble.offsetWidth; bubble.classList.add('shout');
+      const node = document.createElement('div');
+      node.className = 'msg ' + (whoIdx===0? 'left':'right');
+      node.textContent = (whoIdx===0? 'TĐQ: ':'NMH: ') + text + ' — ' + time;
+      (whoIdx===0? leftLog: rightLog).prepend(node);
+      const gnode = document.createElement('div');
+      gnode.className = 'msg ' + (whoIdx===0? 'left':'right');
+      gnode.textContent = (whoIdx===0? 'TĐQ: ':'NMH: ') + text + ' — ' + time;
+      globalLog.prepend(gnode);
+      if(/Mong cho|sướng|bãi biển/i.test(text)){burstConfetti();}
+    }
+    function burstConfetti(){
+      const container = document.getElementById('confetti');
+      for(let i=0;i<50;i++){
+        const el = document.createElement('div');
+        el.style.position='absolute';
+        el.style.left = (Math.random()*100)+'%';
+        el.style.top = (Math.random()*20)+'%';
+        el.style.width = '10px'; el.style.height='14px';
+        el.style.opacity = '0.95';
+        el.style.transform = 'rotate('+ (Math.random()*360)+'deg)';
+        el.style.borderRadius='2px';
+        el.style.background = `hsl(${Math.random()*360}deg 80% 60% / 0.95)`;
+        el.style.transition = 'transform 1200ms cubic-bezier(.2,.9,.3,1), top 1200ms ease, left 1200ms ease, opacity 1200ms ease';
+        container.appendChild(el);
+        requestAnimationFrame(()=>{
+          el.style.top = (60 + Math.random()*30)+'%';
+          el.style.left = (Math.random()*100)+'%';
+          el.style.transform = 'translateY(200px) rotate('+ (Math.random()*720)+'deg)';
+          el.style.opacity = '0';
+        });
+        setTimeout(()=>el.remove(),1400);
+      }
+    }
+    function step(){
+      if(order.length===0) order = [...Array(phrases.length).keys()];
+      const idx = order.shift();
+      const who = turn%2;
+      shout(who, phrases[idx]);
+      turn++;
+    }
+    function start(){
+      if(playing) return;
+      playing = true;
+      playBtn.textContent = '⏺️ Playing';
+      const ms = parseInt(speedRange.value,10) || 1100;
+      step();
+      interval = setInterval(step, ms);
+    }
+    function pause(){playing = false; playBtn.textContent = '▶ Play'; clearInterval(interval); interval=null;}
+    playBtn.addEventListener('click', start);
+    pauseBtn.addEventListener('click', pause);
+    randBtn.addEventListener('click', ()=>{randomizeOrder();modeEl.textContent='randomized';});
+    addBtn.addEventListener('click', ()=>{
+      const v = newPhrase.value.trim();
+      if(!v) return;
+      phrases.push(v);
+      order.push(phrases.length-1);
+      newPhrase.value='';
+      const info = document.createElement('div'); info.className='msg left'; info.textContent='Added phrase: "'+v+'"'; globalLog.prepend(info);
+    });
+    newPhrase.addEventListener('keydown', (e)=>{if(e.key==='Enter') addBtn.click();});
+    speedRange.addEventListener('input', ()=>{if(interval){clearInterval(interval); interval = setInterval(step, parseInt(speedRange.value,10));}});
+    (function seed(){shout(0, "Awww..."); setTimeout(()=>shout(1, "Ăn cá"), 700); setTimeout(()=>leftBubble.textContent='Click Play to continue' , 1500);})();
+    leftBubble.addEventListener('click', ()=>{const t=leftBubble.textContent;shout(0,t)});
+    rightBubble.addEventListener('click', ()=>{const t=rightBubble.textContent;shout(1,t)});
+  </script>
+</body>
+</html>

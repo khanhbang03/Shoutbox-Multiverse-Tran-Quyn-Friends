@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tìm hiểu về chùa Hà — Mini Site</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#60a5fa;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#071023,var(--bg));
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      min-height:100vh;
+      padding:32px;
+    }
+    .container{
+      max-width:1100px;margin:0 auto;
+    }
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:20px;
+    }
+    h1{margin:0;font-size:1.6rem;letter-spacing:0.2px}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:0.95rem}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:20px;
+      align-items:start;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), var(--card));
+      border-radius:12px;
+      padding:18px;
+      box-shadow: 0 6px 20px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .btn{
+      background:var(--glass);
+      padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+      cursor:pointer;color:inherit;font-weight:600;
+      transition:transform .12s ease, background .12s;
+    }
+    .btn:hover{transform:translateY(-3px)}
+    .btn.accent{background:linear-gradient(90deg,#2563eb,#60a5fa);color:#05203b}
+    .btn.warn{background:linear-gradient(90deg,#f97316,#fb923c);color:#1a0b00}
+    .small{font-size:0.9rem;padding:8px 10px;border-radius:8px}
+    .meta{color:var(--muted);font-size:0.9rem;margin-top:8px}
+    .gallery{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .card img{width:100%;border-radius:8px;display:block}
+    /* lightning */
+    .bolt{
+      width:64px;height:64px;border-radius:10px;display:inline-grid;place-items:center;
+      background:linear-gradient(180deg,#fff0,#fff0);
+      transition:transform .12s ease, filter .12s;
+      cursor:pointer;border:1px solid rgba(255,255,255,0.04);
+    }
+    .bolt.flash{animation:flash 700ms ease 0s 3}
+    @keyframes flash{
+      0%{filter:drop-shadow(0 0 0 rgba(96,165,250,0.0));transform:translateY(0) scale(.98)}
+      50%{filter:drop-shadow(0 8px 18px rgba(96,165,250,0.25));transform:translateY(-6px) scale(1.05)}
+      100%{filter:drop-shadow(0 0 0 rgba(96,165,250,0.0));transform:translateY(0) scale(1)}
+    }
+    /* maintenance banner */
+    .maintenance{
+      display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;
+      background:linear-gradient(90deg, rgba(249,115,22,0.08), rgba(245,158,11,0.03));
+      color:#ffe9d6;border:1px solid rgba(249,115,22,0.12);
+      margin-bottom:14px;
+    }
+    .maintenance.hidden{display:none}
+    /* Trapping viz */
+    .viz{
+      display:flex;flex-direction:column;gap:8px;margin-top:10px;
+    }
+    .bars{display:flex;align-items:flex-end;height:220px;gap:6px;padding:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:8px}
+    .bar{width:28px;border-radius:4px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+    .bar > .height{width:100%;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:4px 4px 0 0;transition:height .3s}
+    .bar > .water{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(180deg, rgba(96,165,250,0.16), rgba(96,165,250,0.06));border-radius:4px 4px 0 0;transition:height .3s}
+    .bar label{position:absolute;top:-18px;font-size:0.75rem;color:var(--muted)}
+    footer{margin-top:18px;color:var(--muted);font-size:0.9rem;text-align:center}
+    .note{font-size:0.85rem;color:var(--muted);margin-top:8px}
+    input[type="text"], input[type="number"]{
+      padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);
+      background:rgba(255,255,255,0.02);color:inherit;font-weight:600;
+    }
+    .row{display:flex;gap:8px;align-items:center}
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tìm hiểu thêm về <strong>chùa Hà</strong></h1>
+        <p class="lead">Một trang nhỏ, nhiều nút tương tác: thông tin, trải nghiệm, hiển thị thuật toán & trạng thái bảo trì.</p>
+      </div>
+      <div class="meta">Mini site — tương tác nhanh</div>
+    </header>
+
+    <div class="maintenance" id="maintenanceBanner">
+      <div style="font-weight:800">⚠️ Scheduled maintenance</div>
+      <div class="note">Hệ thống đang có lịch bảo trì nhẹ — một vài tính năng có thể tạm ngưng.</div>
+      <div style="margin-left:auto">
+        <button class="btn small" id="dismissMaintenance">Đóng</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left column: nội dung chính -->
+      <div>
+        <div class="card">
+          <h3>Giới thiệu ngắn về chùa Hà</h3>
+          <p class="note">Chùa Hà — một địa điểm văn hoá và tâm linh nổi tiếng. Trang này là bản demo thông tin, gallery và trải nghiệm nhỏ.</p>
+
+          <div class="buttons" style="margin-top:12px">
+            <button class="btn accent" id="btnTrinh">Trịnh Ngọc Hưng → Hà Nam</button>
+            <button class="btn" id="btnKimochi">Kimochi (ý nghĩa)</button>
+            <button class="btn" id="btnLimousine">Limousine — dịch vụ</button>
+            <div class="bolt" id="btnLightning" title="Lightning bolt - nhấp để bật hiệu ứng">
+              ⚡
+            </div>
+            <button class="btn" id="btnTruong">Trần Đỗ Quyên — trải nghiệm tĩnh tâm</button>
+            <button class="btn warn" id="btnTrap">Trapping Rain Water II — mô phỏng</button>
+          </div>
+
+          <div id="mainOutput" class="meta" style="margin-top:14px">Nhấn một nút để xem chi tiết ở đây.</div>
+
+        </div>
+
+        <!-- Trapping Rain Water II visualization card -->
+        <div class="card" style="margin-top:14px">
+          <h3>Trapping Rain Water II — Mô phỏng nhanh</h3>
+          <p class="note">Nhập dãy chiều cao (phân tách bằng dấu phẩy). Ví dụ: <code>0,1,0,2,1,0,1,3,2,1,2,1</code></p>
+
+          <div class="row" style="margin-top:8px">
+            <input type="text" id="heightInput" placeholder="Nhập mảng, ví dụ: 0,1,0,2,..." style="flex:1"/>
+            <button class="btn accent" id="runTrap">Chạy</button>
+            <button class="btn small" id="randomTrap">Random</button>
+          </div>
+
+          <div class="viz" id="vizArea" style="display:none">
+            <div class="bars" id="barsContainer"></div>
+            <div class="row" style="margin-top:8px;align-items:center">
+              <div style="font-weight:700">Tổng nước giữ được: <span id="totalWater">0</span></div>
+              <div style="margin-left:auto;color:var(--muted)">Ghi chú: animation minh hoạ các vùng chứa nước.</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Right column: sidebar -->
+      <aside>
+        <div class="card">
+          <h3>Quick info & gallery</h3>
+          <div class="meta">Các phần ngắn liên quan</div>
+
+          <div class="gallery" style="margin-top:12px">
+            <div style="width:120px">
+              <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><rect width='100%' height='100%' fill='%23072234'/><text x='50%' y='50%' font-size='20' fill='%23fff' text-anchor='middle' dominant-baseline='middle'>Chùa Hà</text></svg>" alt="Chùa Hà">
+            </div>
+            <div style="width:120px">
+              <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='200'><rect width='100%' height='100%' fill='%23072234'/><text x='50%' y='50%' font-size='16' fill='%23fff' text-anchor='middle' dominant-baseline='middle'>Limousine</text></svg>" alt="Limousine">
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="font-weight:700">Status:</div>
+            <div class="note" id="statusText">Hoạt động bình thường</div>
+            <div style="margin-top:10px">
+              <button class="btn small" id="toggleMaintenance">Bật/Tắt maintenance</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Ghi chú nhỏ</h3>
+          <p class="note">Tất cả nội dung mang tính demo. Mình đã điều chỉnh nội dung nhạy cảm để phù hợp.</p>
+          <footer>© Demo — Tạo bởi bạn</footer>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Helper
+    const $ = el => document.querySelector(el);
+    const out = $('#mainOutput');
+
+    // Maintenance banner control
+    const maintenanceBanner = $('#maintenanceBanner');
+    $('#dismissMaintenance').onclick = () => maintenanceBanner.classList.add('hidden');
+    $('#toggleMaintenance').onclick = () => {
+      maintenanceBanner.classList.toggle('hidden');
+      $('#statusText').textContent = maintenanceBanner.classList.contains('hidden') ? 'Hoạt động bình thường' : 'Đang bảo trì (scheduled)';
+    };
+
+    // Button: Trịnh Ngọc Hưng -> Hà Nam
+    $('#btnTrinh').onclick = () => {
+      out.innerHTML = `<div><strong>Trịnh Ngọc Hưng</strong>— lộ trình đề xuất: <em>Hà Nội → Hà Nam</em>.<br><span class="note">Gợi ý: kiểm tra phương tiện (limousine/tàu/xe khách), thời tiết và lịch lễ tại chùa trước khi đi.</span></div>`;
+    };
+
+    // Button: Kimochi
+    $('#btnKimochi').onclick = () => {
+      out.innerHTML = `<div><strong>Kimochi</strong><br><span class="note">Kimochi (気持ち) trong tiếng Nhật nghĩa là "cảm giác" hoặc "cảm xúc". Ở bối cảnh tâm linh, thường liên quan đến cảm nhận an yên, thanh thản khi đến chùa.</span></div>`;
+    };
+
+    // Button: Limousine
+    $('#btnLimousine').onclick = () => {
+      out.innerHTML = `<div><strong>Limousine</strong><br><span class="note">Gợi ý dịch vụ đưa đón cao cấp khi đi từ Hà Nội đến Hà Nam hoặc ngược lại. Kiểm tra lịch chạy, giá và đánh giá trước khi đặt.</span>
+        <div style="margin-top:8px">
+          <button class="btn small" onclick="alert('Demo: đặt Limousine (giả lập)')">Đặt (demo)</button>
+        </div>
+      </div>`;
+    };
+
+    // Lightning bolt effect
+    const bolt = $('#btnLightning');
+    bolt.onclick = () => {
+      bolt.classList.remove('flash');
+      // trigger reflow for re-animation
+      void bolt.offsetWidth;
+      bolt.classList.add('flash');
+      out.innerHTML = `<div><strong>Lightning bolt</strong><br><span class="note">Hiệu ứng bật flash. Đây là phần trang trí tương tác.</span></div>`;
+    };
+
+    // Trần Đỗ Quyên - safe phrasing
+    $('#btnTruong').onclick = () => {
+      out.innerHTML = `<div><strong>Trần Đỗ Quyên</strong><br><span class="note">Trải nghiệm tĩnh tâm tại chùa: ghé thắp hương, tham gia lễ nhỏ, cảm nhận không gian yên tĩnh giúp tập trung suy ngẫm và bình an.</span></div>`;
+    };
+
+    // Trapping Rain Water II — implementation + visualization
+    function parseHeights(input){
+      return input.split(',')
+        .map(s => s.trim())
+        .filter(s => s.length)
+        .map(s => {
+          const n = Number(s);
+          return isNaN(n) ? 0 : Math.max(0, Math.floor(n));
+        });
+    }
+
+    function computeTrappedWater(heights){
+      // We'll compute water at each index using two-pass (leftMax/rightMax)
+      const n = heights.length;
+      const leftMax = new Array(n).fill(0), rightMax = new Array(n).fill(0), water = new Array(n).fill(0);
+      let lm = 0;
+      for(let i=0;i<n;i++){ leftMax[i]=lm; lm=Math.max(lm, heights[i]); }
+      let rm=0;
+      for(let i=n-1;i>=0;i--){ rightMax[i]=rm; rm=Math.max(rm, heights[i]); }
+      let total=0;
+      for(let i=0;i<n;i++){
+        const minWall = Math.min(leftMax[i], rightMax[i]);
+        const w = Math.max(0, minWall - heights[i]);
+        water[i]=w;
+        total+=w;
+      }
+      return {total, water, leftMax, rightMax};
+    }
+
+    function renderBars(heights, water){
+      const container = $('#barsContainer');
+      container.innerHTML='';
+      const maxH = Math.max(...heights, 1);
+      for(let i=0;i<heights.length;i++){
+        const h = heights[i];
+        const w = water[i] || 0;
+        const bar = document.createElement('div');
+        bar.className='bar';
+        bar.style.width = Math.max(18, Math.min(44, Math.floor(360 / heights.length))) + 'px';
+        const label = document.createElement('label');
+        label.textContent = h;
+        bar.appendChild(label);
+        const heightDiv = document.createElement('div');
+        heightDiv.className='height';
+        heightDiv.style.height = (h / maxH * 180) + 'px';
+        bar.appendChild(heightDiv);
+        const waterDiv = document.createElement('div');
+        waterDiv.className='water';
+        waterDiv.style.height = (w / maxH * 180) + 'px';
+        bar.appendChild(waterDiv);
+        container.appendChild(bar);
+      }
+    }
+
+    $('#runTrap').onclick = () => {
+      const val = $('#heightInput').value.trim();
+      if(!val){ alert('Vui lòng nhập dãy chiều cao (ví dụ: 0,1,0,2,1,0,1,3,2,1,2,1)'); return; }
+      const heights = parseHeights(val);
+      if(heights.length===0){ alert('Không có phần tử hợp lệ.'); return; }
+      const {total, water} = computeTrappedWater(heights);
+      $('#totalWater').textContent = total;
+      $('#vizArea').style.display='block';
+      renderBars(heights, water);
+    };
+
+    $('#randomTrap').onclick = () => {
+      const n = Math.floor(Math.random()*8)+6;
+      const arr = Array.from({length:n}, ()=>Math.floor(Math.random()*5));
+      $('#heightInput').value = arr.join(',');
+      $('#runTrap').click();
+    };
+
+    // initial random example
+    $('#randomTrap').click();
+
+    // small UX: enable clicking bars to show details (delegation)
+    $('#barsContainer').addEventListener('click', e=>{
+      const bar = e.target.closest('.bar');
+      if(!bar) return;
+      const idx = Array.from(bar.parentElement.children).indexOf(bar);
+      const heights = parseHeights($('#heightInput').value);
+      const {water,leftMax,rightMax} = computeTrappedWater(heights);
+      alert(`Index ${idx}\nHeight: ${heights[idx]}\nLeftMax: ${leftMax[idx]}\nRightMax: ${rightMax[idx]}\nWater here: ${water[idx]}`);
+    });
+
+    // optional: trap explanation when user hovers the trap button
+    document.getElementById('btnTrap').addEventListener('mouseenter', ()=>{
+      out.innerHTML = `<div><strong>Trapping Rain Water II</strong><br><span class="note">Giải thích ngắn: với mỗi vị trí, lượng nước = min(max trái, max phải) - height[i].</span></div>`;
+    });
+  </script>
+</body>
+</html>

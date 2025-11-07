@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Multi-User Q&A — Super Advanced Demo</title>
+  <style>
+    :root{
+      --bg:#0b1020;--card:#0f1724;--muted:#98a0b3;--accent:#7c5cff;--glass:rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    html,body{height:100%;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(124,92,255,0.12), transparent), radial-gradient(900px 500px at 90% 90%, rgba(56,220,255,0.06), transparent), var(--bg);color:#e6eef8}
+    .app{padding:20px;display:grid;grid-template-columns:320px 1fr;gap:20px;height:100vh}
+    .sidebar{background:linear-gradient(180deg,var(--card),#0b1220);border-radius:14px;padding:16px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#38dcff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#071124}
+    h1{font-size:16px;margin:0}
+    p.lead{margin:6px 0 14px;color:var(--muted);font-size:13px}
+    .users{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .user{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:var(--glass);cursor:pointer;transition:transform .15s ease}
+    .user:hover{transform:translateY(-3px)}
+    .avatar{width:44px;height:44px;border-radius:8px;background:linear-gradient(120deg,#132033,#072038);display:flex;align-items:center;justify-content:center;color:#9fb8ff;font-weight:700}
+    .user .meta{flex:1}
+    .user .name{font-weight:600}
+    .controls{margin-top:14px;display:flex;gap:8px}
+    .btn{padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#122033,#0c1724);border:1px solid rgba(255,255,255,0.03);cursor:pointer;font-size:13px}
+    .workspace{position:relative}
+    .canvas{height:calc(100vh - 60px);border-radius:14px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);overflow:auto}
+    .floating{position:absolute;right:18px;top:18px;display:flex;gap:10px}
+    .chat-window{position:absolute;width:420px;max-width:90vw;border-radius:12px;background:linear-gradient(180deg,#071025,#0b1420);box-shadow:0 12px 40px rgba(2,6,23,0.7);overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .chat-header{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .chat-body{height:320px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:82%;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));font-size:13px}
+    .msg.me{align-self:flex-end;background:linear-gradient(90deg, rgba(124,92,255,0.16), rgba(56,220,255,0.04));}
+    .chat-input{display:flex;padding:10px;gap:10px;border-top:1px solid rgba(255,255,255,0.02)}
+    .chat-input textarea{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;color:inherit;height:56px;resize:vertical}
+    .small{font-size:12px;color:var(--muted)}
+    .pill{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:12px}
+    .toolbar{display:flex;gap:8px;align-items:center}
+    .theme-toggle{padding:6px;border-radius:8px}
+    .export{background:linear-gradient(90deg,#1b2a48,#13203a);padding:8px;border-radius:10px}
+    .controls .btn.primary{background:linear-gradient(90deg,var(--accent),#38dcff);color:#071124}
+    .resizer{position:absolute;right:6px;bottom:6px;width:14px;height:14px;border-radius:4px;cursor:se-resize;opacity:.7}
+    /* responsive */
+    @media(max-width:900px){.app{grid-template-columns:1fr;padding:12px}.sidebar{order:2}.workspace{order:1}.chat-window{position:relative;width:100%}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar">
+      <div class="brand"><div class="logo">Q</div><div><h1>Multi-User Q&A</h1><p class="lead">A demo where multiple users ask many questions. Drag windows, ask, export conversations.</p></div></div>
+      <div class="pill" style="margin-top:12px">Active Theme: <span id="themeName">Neon</span></div>
+      <div class="users" id="userList"></div>
+      <div class="controls">
+        <button class="btn" id="newWindow">Open Clean Window</button>
+        <button class="btn primary" id="exportAll">Export All (JSON)</button>
+      </div>
+      <div style="margin-top:12px" class="small">Tips: Click a user to spawn a persistent chat window. Type multiple questions—each becomes a thread. Use voice play for responses.</div>
+    </div>
+    <div class="workspace">
+      <div class="floating">
+        <div class="toolbar">
+          <div class="pill" id="connectedState">Local</div>
+          <button class="btn" id="themeSwap">Swap Theme</button>
+          <button class="btn" id="clearAll">Close Windows</button>
+        </div>
+      </div>
+      <div class="canvas" id="canvas">
+        <h2 style="margin-top:0">Conversation Canvas</h2>
+        <div id="notice" class="small">No active windows — click a user on the left to start.</div>
+      </div>
+    </div>
+  </div>
+
+  <template id="chatTpl">
+    <div class="chat-window" data-id="{{id}}">
+      <div class="chat-header">
+        <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#38dcff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#071124">{{initials}}</div>
+        <div style="flex:1">
+          <div style="font-weight:700">{{name}}</div>
+          <div class="small">Session: <span class="sessionId">{{sid}}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn audio">🔊</button>
+          <button class="btn close">✖</button>
+        </div>
+      </div>
+      <div class="chat-body"></div>
+      <div class="chat-input">
+        <textarea placeholder="Ask a question..." class="q"></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn ask primary">Ask</button>
+          <button class="btn export">Export</button>
+        </div>
+      </div>
+      <div class="resizer"></div>
+    </div>
+  </template>
+
+<script>
+// --- Configuration / Users ---
+const USERS = [
+  'Nguyen Khanh Bang', 'Nguyen Minh Tung', 'Nguyen Nhat Minh', 'Quach Duy Truong', 'Dieu Linh', 'Nguyen Phuong Anh', 'Ta Thu Hau', 'Kylian Mbappe'
+];
+
+// Utility
+const $ = s=>document.querySelector(s);
+const uid = (n=6)=>Math.random().toString(36).slice(2,2+n);
+
+// Render user list
+const userList = $('#userList');
+USERS.forEach(name=>{
+  const el = document.createElement('div');el.className='user';
+  const initials = name.split(' ').map(a=>a[0]).slice(0,2).join('').toUpperCase();
+  el.innerHTML = `<div class="avatar">${initials}</div><div class="meta"><div class="name">${name}</div><div class="small">Click to open chat</div></div>`;
+  el.addEventListener('click',()=>spawnChat(name));
+  userList.appendChild(el);
+});
+
+// Chat management
+const canvas = $('#canvas');
+const tpl = document.getElementById('chatTpl').innerHTML;
+let windows = {};
+
+function spawnChat(name){
+  const id = uid(8);
+  const sid = new Date().toISOString().replace(/[:.]/g,'');
+  const initials = name.split(' ').map(a=>a[0]).slice(0,2).join('').toUpperCase();
+  const html = tpl.replace('{{id}}', id).replace('{{name}}', name).replace('{{sid}}', sid).replace('{{initials}}', initials);
+  const wrapper = document.createElement('div'); wrapper.innerHTML = html; const win = wrapper.firstElementChild;
+  canvas.appendChild(win);
+  windows[id] = {el:win,name,logs:[],pos:{x:40+Object.keys(windows).length*20,y:40+Object.keys(windows).length*10},size:{w:420,h:420}};
+  initWindow(id);
+  $('#notice').style.display='none';
+}
+
+function initWindow(id){
+  const info = windows[id];
+  const el = info.el; el.style.left = info.pos.x+'px'; el.style.top = info.pos.y+'px'; el.style.width = info.size.w+'px';
+  const header = el.querySelector('.chat-header');
+  const body = el.querySelector('.chat-body');
+  const ta = el.querySelector('.q');
+  const ask = el.querySelector('.ask');
+  const close = el.querySelector('.close');
+  const audioBtn = el.querySelector('.audio');
+  const exportBtn = el.querySelector('.export');
+
+  // Draggable
+  makeDraggable(el, header);
+  makeResizable(el, el.querySelector('.resizer'));
+
+  ask.addEventListener('click',()=>{
+    const q = ta.value.trim(); if(!q) return; addMessage(id,'me',q); ta.value='';
+    // simulate many question handling: split into sentences and enqueue
+    const parts = smartSplit(q);
+    parts.forEach((p,i)=>{
+      setTimeout(()=>{
+        const resp = generateResponse(info.name, p);
+        addMessage(id,'bot',resp);
+        info.logs.push({from:'bot',text:resp,time:new Date().toISOString()});
+      }, 600 + i*700);
+    });
+    info.logs.push({from:'me',text:q,time:new Date().toISOString()});
+  });
+
+  close.addEventListener('click',()=>{
+    el.remove(); delete windows[id]; if(Object.keys(windows).length===0) $('#notice').style.display='block';
+  });
+
+  audioBtn.addEventListener('click',()=>{
+    // speak last bot message
+    const msgs = body.querySelectorAll('.msg');
+    for(let i=msgs.length-1;i>=0;i--){if(!msgs[i].classList.contains('me')){ speakText(msgs[i].innerText); break; }}
+  });
+
+  exportBtn.addEventListener('click',()=>{
+    const data = {name:info.name,session:el.querySelector('.sessionId').innerText,logs:info.logs};
+    downloadJSON(data, `${info.name.replace(/\s+/g,'_')}_${Date.now()}.json`);
+  });
+}
+
+function addMessage(id,who,text){
+  const body = windows[id].el.querySelector('.chat-body');
+  const d = document.createElement('div'); d.className='msg '+(who==='me'?'me':''); d.innerText = text;
+  body.appendChild(d); body.scrollTop = body.scrollHeight;
+}
+
+// Smart split: break long input into smaller pseudo-questions
+function smartSplit(text){
+  if(text.length<120) return [text];
+  const parts=[]; let chunk=''; text.split(/(,|;|\.|\?|!)/).forEach(tok=>{
+    if((chunk+tok).length>110){ parts.push(chunk.trim()); chunk=''+tok; } else chunk+=tok; });
+  if(chunk.trim()) parts.push(chunk.trim()); return parts;
+}
+
+// Generate playful response (placeholder for AI) — uses name context and small algorithm
+function generateResponse(name, q){
+  // create variation based on hash
+  const h = [...name+q].reduce((s,c)=>s + c.charCodeAt(0),0);
+  const tones = [
+    `Interesting question — about "${q}". From ${name}'s perspective, I'd first consider the assumptions.`,
+    `Short answer: it depends. For "${q}" think about trade-offs and constraints.`,
+    `Nice! "${q}" opens up possibilities. One pragmatic step: try breaking it down into smaller experiments.`,
+    `I would prototype: list outcomes you want from "${q}", pick the easiest test, and iterate.`
+  ];
+  return tones[h % tones.length] + "\n\n(automated demo response)";
+}
+
+// TTS speak
+function speakText(t){
+  if(!('speechSynthesis' in window)){alert('Speech synthesis not supported');return}
+  const u = new SpeechSynthesisUtterance(t); speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+// Download JSON helper
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+}
+
+// Drag & Drop minimal
+function makeDraggable(el, handle){
+  handle.style.cursor='grab'; let ox=0, oy=0, startX=0, startY=0;
+  handle.addEventListener('pointerdown', e=>{
+    handle.setPointerCapture(e.pointerId); ox = el.offsetLeft; oy = el.offsetTop; startX = e.clientX; startY = e.clientY; handle.style.cursor='grabbing';
+    const move = ev=>{ el.style.left = (ox + (ev.clientX - startX)) + 'px'; el.style.top = (oy + (ev.clientY - startY)) + 'px'; };
+    const up = ev=>{ handle.releasePointerCapture(e.pointerId); handle.style.cursor='grab'; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+}
+
+// Resizable
+function makeResizable(el, grip){
+  grip.addEventListener('pointerdown', e=>{
+    grip.setPointerCapture(e.pointerId); const startW = el.offsetWidth, startH = el.offsetHeight, startX=e.clientX, startY=e.clientY;
+    const move = ev=>{ el.style.width = Math.max(260, startW + (ev.clientX - startX)) + 'px'; el.style.height = Math.max(200, startH + (ev.clientY - startY)) + 'px'; };
+    const up = ev=>{ grip.releasePointerCapture(e.pointerId); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+}
+
+// UI controls
+$('#newWindow').addEventListener('click', ()=>spawnChat('Guest '+Math.floor(Math.random()*999)));
+$('#clearAll').addEventListener('click', ()=>{Object.keys(windows).forEach(id=>windows[id].el.remove()); windows={}; $('#notice').style.display='block';});
+$('#exportAll').addEventListener('click', ()=>{
+  const all = Object.values(windows).map(w=>({name:w.name,logs:w.logs,sessionId:w.el.querySelector('.sessionId')?.innerText||''}));
+  downloadJSON(all, 'all_conversations_'+Date.now()+'.json');
+});
+
+// themes
+let themeIdx=0;const themes=['Neon','Pastel','Midnight'];
+$('#themeSwap').addEventListener('click', ()=>{
+  themeIdx=(themeIdx+1)%themes.length; $('#themeName').innerText = themes[themeIdx]; document.body.style.setProperty('--accent', themeIdx===1? '#ff7fbf': themeIdx===2? '#4ee3a1':'#7c5cff');
+});
+
+// Simple persistence: restore windows from localStorage
+window.addEventListener('beforeunload', ()=>{
+  const snapshot = Object.entries(windows).map(([id,w])=>({id,name:w.name,logs:w.logs,pos:{left:w.el.style.left,top:w.el.style.top,w:w.el.style.width,h:w.el.style.height}}));
+  localStorage.setItem('mq_snap', JSON.stringify(snapshot));
+});
+window.addEventListener('load', ()=>{
+  try{ const snap = JSON.parse(localStorage.getItem('mq_snap')||'[]'); snap.forEach(s=>{ spawnChat(s.name); const last = Object.keys(windows).slice(-1)[0]; windows[last].el.style.left = s.pos.left; windows[last].el.style.top = s.pos.top; windows[last].el.style.width = s.pos.w; windows[last].el.style.height = s.pos.h; }); }catch(e){/*ignore*/}
+});
+
+// Expose for console hacking
+window.__MQ = {spawnChat,windows};
+
+// Helper: create a ton of example questions automatically for a user (bulk)
+function bulkAskFor(userName, count=12){
+  const matching = Object.values(windows).find(w=>w.name===userName);
+  if(!matching){ spawnChat(userName); }
+  const w = Object.values(windows).find(w=>w.name===userName);
+  const id = Object.keys(windows).find(k=>windows[k]===w);
+  for(let i=0;i<count;i++){
+    const q = `Question ${i+1} from ${userName}: What if we try variation ${i+1} when exploring topic ${Math.random().toString(36).slice(2,6)}?`;
+    addMessage(id,'me',q); w.logs.push({from:'me',text:q,time:new Date().toISOString()});
+    const resp = generateResponse(userName,q); addMessage(id,'bot',resp); w.logs.push({from:'bot',text:resp,time:new Date().toISOString()});
+  }
+}
+
+// expose a quick demo generator
+setTimeout(()=>{
+  // auto-open 2 windows for demo
+  spawnChat(USERS[0]); spawnChat(USERS[7]);
+  // add a few auto questions for each
+  setTimeout(()=>{ bulkAskFor(USERS[0],4); bulkAskFor(USERS[7],3); },600);
+},800);
+</script>
+</body>
+</html>

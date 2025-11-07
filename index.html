@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Isekai Cozy Room — Ambient Experience</title>
+<style>
+  /* Reset + base */
+  :root{
+    --bg1:#0f1720;
+    --bg2:#122232;
+    --glass: rgba(255,255,255,0.06);
+    --accent:#9ad3f5;
+    --muted: rgba(255,255,255,0.6);
+    --card: rgba(255,255,255,0.03);
+    --soft-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    --glass-border: rgba(255,255,255,0.05);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(154,211,245,0.06), transparent 8%),
+                linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+    color:#e8f3fb;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow:hidden;
+  }
+
+  /* Layout */
+  .wrap{
+    position:relative;
+    width:100%;
+    height:100vh;
+    display:grid;
+    grid-template-columns: 420px 1fr;
+    gap:28px;
+    padding:36px;
+    align-items:center;
+  }
+
+  /* Left panel: controls + characters */
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    padding:22px;
+    box-shadow:var(--soft-shadow);
+    border:1px solid var(--glass-border);
+    height:calc(100vh - 72px);
+    overflow:auto;
+    backdrop-filter: blur(6px) saturate(120%);
+  }
+
+  .title{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,#7be0ff,#9ad3f5);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#082233;font-size:18px;
+    box-shadow: 0 6px 18px rgba(9,24,40,0.45);
+  }
+  h1{font-size:18px;margin:0}
+  p.lead{margin:6px 0 16px;color:var(--muted);font-size:13px}
+
+  /* character cards */
+  .chars{display:flex;flex-direction:column;gap:12px}
+  .char{
+    display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .avatar{
+    width:72px;height:72px;border-radius:12px;flex:0 0 72px;overflow:hidden;
+    background:linear-gradient(135deg,#26394a,#0b2430);
+    display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--accent);
+    box-shadow: inset 0 -6px 20px rgba(0,0,0,0.45);
+  }
+  .meta{flex:1}
+  .meta h3{margin:0;font-size:16px}
+  .meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+  /* mood controls */
+  .moods{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{
+    padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+    background:transparent;color:var(--muted);cursor:pointer;font-size:13px;
+  }
+  .btn.on{background:linear-gradient(90deg, rgba(154,211,245,0.12), rgba(154,211,245,0.06));color:#052b38;border-color:rgba(154,211,245,0.12)}
+  .controls{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+  .slider{display:flex;gap:12px;align-items:center}
+  .slider input[type=range]{flex:1}
+
+  /* Right area: scene */
+  .scene{
+    height:calc(100vh - 72px);
+    border-radius:16px;padding:28px;position:relative;overflow:hidden;
+    box-shadow:var(--soft-shadow);
+    border:1px solid var(--glass-border);
+    display:flex;flex-direction:column;
+    background:
+      linear-gradient(180deg, rgba(10,18,28,0.4), rgba(4,8,12,0.6)),
+      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="%239ad3f5" stop-opacity="0.06"/><stop offset="1" stop-color="%2349a7c6" stop-opacity="0.02"/></linearGradient></defs><rect width="100%" height="100%" fill="url(%23g)"/></svg>');
+  }
+
+  /* window / room */
+  .room{
+    flex:1;display:grid;grid-template-columns:1fr 380px;padding:20px;gap:20px;align-items:end;
+  }
+  .left-scene{
+    border-radius:12px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+    height:100%;position:relative;overflow:hidden;
+  }
+  .floor{
+    position:absolute;left:0;right:0;bottom:0;height:180px;background:linear-gradient(180deg,#08101a, #04121a);transform:skewY(-2deg);
+  }
+
+  /* monster silhouette */
+  .behemoth{
+    position:absolute;right:16px;top:18px;width:240px;height:240px;filter:blur(8px);opacity:0.06;
+    background: radial-gradient(circle at 30% 30%, rgba(0,0,0,0.9), rgba(0,0,0,0.6));
+    clip-path:path('M49.6,-34.4C63.5,-18.2,68.8,6.1,60.1,27.3C51.4,48.5,28.6,66.7,3.2,68.4C-22.1,70.1,-49.2,55.3,-64.2,33.9C-79.1,12.6,-82.9,-16.3,-68.2,-33.3C-53.5,-50.3,-20.3,-55.4,6.7,-60.4C33.7,-65.3,67.7,-50.6,49.6,-34.4Z');
+    transform:rotate(10deg) scale(1.2);
+  }
+
+  /* right side: cozy panel */
+  .cozy{
+    padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));height:100%;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .log{
+    background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.01));
+    border-radius:10px;padding:12px;flex:1;overflow:auto;font-size:14px;color:var(--muted);
+  }
+
+  /* bottom bar */
+  .bar{
+    display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:12px;
+  }
+  .toggle{
+    display:flex;gap:8px;align-items:center;
+  }
+  .pill{
+    padding:8px 12px;border-radius:999px;background:linear-gradient(90deg,#072632, #0b2740);border:1px solid rgba(255,255,255,0.03);
+    font-size:13px;
+  }
+
+  /* subtle particles */
+  .particle{
+    position:absolute;width:8px;height:8px;border-radius:50%;background:rgba(154,211,245,0.14);pointer-events:none;filter:blur(0.8px);
+    animation:float 10s linear infinite;
+  }
+  @keyframes float{
+    0%{transform:translateY(0) scale(0.8)}
+    50%{transform:translateY(-140px) scale(1.2)}
+    100%{transform:translateY(-300px) scale(0.9)}
+  }
+
+  /* responsive */
+  @media (max-width:980px){
+    .wrap{grid-template-columns: 1fr; padding:16px}
+    .panel{height:auto;order:2}
+    .scene{order:1;height:auto}
+    .room{grid-template-columns:1fr}
+  }
+
+  /* small helper */
+  .muted{color:var(--muted);font-size:13px}
+  .kbd{padding:6px 8px;border-radius:6px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);font-size:13px}
+</style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Isekai Cozy Room interface">
+    <aside class="panel" aria-label="Controls panel">
+      <div class="title">
+        <div class="logo">IR</div>
+        <div>
+          <h1>Isekai Cozy Room</h1>
+          <p class="lead">An ambient, relaxing room inspired by isekai & fantasy anime vibes — interactive, calm, and family-friendly.</p>
+        </div>
+      </div>
+
+      <section style="margin-top:16px">
+        <h2 style="font-size:13px;margin:6px 0;color:var(--muted)">Characters (fictional)</h2>
+        <div class="chars" id="chars">
+          <!-- Character cards rendered by JS -->
+        </div>
+
+        <div class="controls">
+          <div>
+            <div class="muted">Selected mood</div>
+            <div class="moods" id="moodButtons">
+              <button class="btn on" data-mood="calm">Calm</button>
+              <button class="btn" data-mood="mischief">Mischief</button>
+              <button class="btn" data-mood="curious">Curious</button>
+              <button class="btn" data-mood="sleepy">Sleepy</button>
+            </div>
+          </div>
+
+          <div class="slider">
+            <div class="muted">Ambient volume</div>
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.4" />
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="muted">Scene speed</div>
+              <input id="speed" type="range" min="0.5" max="1.7" step="0.05" value="1" />
+            </div>
+            <div style="text-align:right">
+              <div class="muted">Theme</div>
+              <div style="display:flex;gap:8px;margin-top:6px">
+                <button id="dayBtn" class="btn">Moonlit</button>
+                <button id="nightBtn" class="btn on">Deep Night</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button id="ambToggle" class="btn on">Ambient ON</button>
+            <button id="reset" class="btn">Reset</button>
+          </div>
+        </div>
+
+      </section>
+
+    </aside>
+
+    <main class="scene" aria-label="Scene">
+      <div class="room" id="room">
+        <div class="left-scene" id="leftScene">
+          <div id="windowGlow" style="position:absolute;left:20px;top:18px;right:20px;height:220px;border-radius:12px;overflow:hidden;pointer-events:none;">
+            <!-- Parallax layers -->
+            <svg width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 240" style="opacity:0.14">
+              <defs>
+                <linearGradient id="sky" x1="0" x2="1"><stop offset="0" stop-color="#83cbe9"/><stop offset="1" stop-color="#1f3b59"/></linearGradient>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#sky)"></rect>
+            </svg>
+          </div>
+
+          <div id="sceneCanvas" style="position:relative;height:100%;width:100%">
+            <div class="behemoth" aria-hidden="true"></div>
+            <div id="petSilhouette" style="position:absolute;left:16px;bottom:44px;width:220px;height:220px;opacity:0.08;background:radial-gradient(circle at 30% 30%, rgba(154,211,245,0.85), rgba(10,12,20,0.6));border-radius:16px;filter:blur(1px);"></div>
+
+            <div style="position:absolute;left:32px;bottom:28px;color:var(--muted);font-size:12px">
+              <div class="muted">Cozy rug • soft lanterns • quiet isekai hum</div>
+            </div>
+
+            <div class="floor"></div>
+          </div>
+
+        </div>
+
+        <aside class="cozy" aria-label="Cozy corner">
+          <div style="display:flex;gap:12px;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:700">Room Log</div>
+              <div class="muted" style="margin-top:4px">Mood & activity history</div>
+            </div>
+            <div class="kbd" id="timeStamp">—</div>
+          </div>
+
+          <div class="log" id="log">
+            Welcome to the Isekai Cozy Room. Click character moods, toggle ambient, or press the little star to add a moment.
+          </div>
+
+          <div class="bar">
+            <div class="toggle">
+              <div class="pill" id="sceneState">Deep Night</div>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button id="snapshot" class="btn">Snapshot</button>
+              <button id="easter" class="btn">Star</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <audio id="ambAudio" loop src=""></audio>
+
+<script>
+/*
+  Isekai Cozy Room — interactive behaviour
+  - Creates 3 fictional characters
+  - Mood buttons change character moods and scene feel
+  - Ambient audio toggle (uses small generated oscillator-like audio via WebAudio if no file)
+  - Particles auto-created
+  - Snapshot: captures a simple SVG-styled dataURI snapshot (simplified)
+*/
+
+// Fictional character data (safe, non real)
+const characters = [
+  { id: 'char1', name: 'Airi', title: 'Wandering Alchemist', vibe: 'softly curious' },
+  { id: 'char2', name: 'Kaze', title: 'Moonlit Ranger', vibe: 'calm sentinel' },
+  { id: 'char3', name: 'Rin', title: 'Reluctant Beast Friend', vibe: 'playful & warm' }
+];
+
+const charsContainer = document.getElementById('chars');
+const log = document.getElementById('log');
+const timeStamp = document.getElementById('timeStamp');
+const ambToggle = document.getElementById('ambToggle');
+const volume = document.getElementById('volume');
+const moodButtons = document.getElementById('moodButtons');
+const speed = document.getElementById('speed');
+const sceneState = document.getElementById('sceneState');
+const dayBtn = document.getElementById('dayBtn');
+const nightBtn = document.getElementById('nightBtn');
+const snapshot = document.getElementById('snapshot');
+const easter = document.getElementById('easter');
+const ambAudio = document.getElementById('ambAudio');
+
+// Render character cards
+function renderChars(){
+  charsContainer.innerHTML = '';
+  characters.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className='char';
+    el.innerHTML = `
+      <div class="avatar" aria-hidden="true">${c.name.slice(0,2).toUpperCase()}</div>
+      <div class="meta">
+        <h3>${c.name} <span style="opacity:0.6;font-weight:500;font-size:13px">• ${c.title}</span></h3>
+        <p class="muted" id="${c.id}-mood">Mood: ${c.vibe}</p>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn" data-action="whisper" data-i="${i}">Whisper</button>
+          <button class="btn" data-action="pet" data-i="${i}">Pet</button>
+          <button class="btn" data-action="sit" data-i="${i}">Sit</button>
+        </div>
+      </div>
+    `;
+    charsContainer.appendChild(el);
+  });
+}
+renderChars();
+
+// Basic logging utility
+function pushLog(text){
+  const t = new Date().toLocaleTimeString();
+  timeStamp.textContent = t;
+  log.innerHTML = `<div style="margin-bottom:10px"><strong>[${t}]</strong> ${text}</div>` + log.innerHTML;
+}
+
+// Mood button handling
+moodButtons.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  Array.from(moodButtons.children).forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const mood = btn.dataset.mood;
+  applyMood(mood);
+});
+
+function applyMood(mood){
+  // subtle visual changes
+  const left = document.getElementById('leftScene');
+  switch(mood){
+    case 'calm':
+      left.style.filter = 'hue-rotate(0deg) saturate(100%)';
+      pushLog('The room settles into a calm breath.');
+      break;
+    case 'mischief':
+      left.style.filter = 'hue-rotate(18deg) saturate(110%)';
+      pushLog('A playful mischief drifts in — someone hides a lantern.');
+      break;
+    case 'curious':
+      left.style.filter = 'hue-rotate(-6deg) saturate(120%)';
+      pushLog('Curiosity flutters like a page turned at midnight.');
+      break;
+    case 'sleepy':
+      left.style.filter = 'brightness(0.88) blur(0.2px)';
+      pushLog('Eyes grow heavy; the room hums lower.');
+      break;
+    default:
+      left.style.filter = '';
+  }
+}
+
+// Character action buttons
+charsContainer.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const action = btn.dataset.action;
+  const i = Number(btn.dataset.i);
+  if(!action || isNaN(i)) return;
+  const c = characters[i];
+  if(action==='whisper'){
+    pushLog(`${c.name} leans in and whispers a secret recipe for starlit tea.`);
+    document.getElementById(`${c.id}-mood`).textContent = 'Mood: sharing secrets';
+  } else if(action==='pet'){
+    pushLog(`You gently pet ${c.name}'s familiar; a content purr echoes.`);
+    document.getElementById(`${c.id}-mood`).textContent = 'Mood: purring';
+  } else if(action==='sit'){
+    pushLog(`${c.name} sits on the rug and hums a low melody.`);
+    document.getElementById(`${c.id}-mood`).textContent = 'Mood: relaxed';
+  }
+});
+
+// Create soft particles
+function spawnParticles(n=30){
+  const container = document.body;
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = (Math.random()*100)+'%';
+    p.style.bottom = (-Math.random()*20)+'px';
+    p.style.width = (6 + Math.random()*8)+'px';
+    p.style.height = p.style.width;
+    p.style.animationDuration = (8 + Math.random()*12)+'s';
+    p.style.opacity = (0.06 + Math.random()*0.12);
+    container.appendChild(p);
+    // remove later
+    setTimeout(()=>{ p.remove() }, 22000);
+  }
+}
+spawnParticles(24);
+setInterval(()=>spawnParticles(8), 9000);
+
+// Ambient audio: use WebAudio fallback to generate gentle pad if no file available
+let audioCtx, oscillatorNodes = [];
+function startAmbience(){
+  if(window.AudioContext || window.webkitAudioContext){
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // create a gentle layered pad using oscillators + gain + filter
+      const master = audioCtx.createGain();
+      master.gain.value = 0.03 * Number(volume.value);
+      master.connect(audioCtx.destination);
+
+      // multi-osc
+      const freqs = [110, 220, 330];
+      freqs.forEach((f, idx)=>{
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 800 - idx*200;
+        osc.type = 'sine';
+        osc.frequency.value = f * (1 + Math.random()*0.02);
+        gain.gain.value = 0.06;
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        osc.start();
+        oscillatorNodes.push({osc, gain});
+      });
+
+      // slow LFO to modulate gain slightly
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type='sine'; lfo.frequency.value = 0.05;
+      lfoGain.gain.value = 0.02;
+      lfo.connect(lfoGain);
+      oscillatorNodes.forEach(n=>{
+        lfoGain.connect(n.gain.gain || n.gain);
+      });
+      lfo.start();
+      oscillatorNodes.push({lfo});
+      pushLog('Ambient pads begin to hum softly.');
+    } else {
+      // resume if suspended
+      audioCtx.resume();
+      pushLog('Ambient resumed.');
+    }
+  } else {
+    // fallback: attach a tiny silent audio track if available (none provided), just show toggle change
+    pushLog('Audio not supported by browser — ambience simulated visually.');
+  }
+}
+
+// Stop ambience
+function stopAmbience(){
+  if(audioCtx){
+    audioCtx.suspend();
+    pushLog('Ambient muted.');
+  } else {
+    pushLog('Ambient toggled off.');
+  }
+}
+
+// Toggle button
+let ambienceOn = true;
+ambToggle.addEventListener('click', ()=>{
+  ambienceOn = !ambienceOn;
+  ambToggle.classList.toggle('on', ambienceOn);
+  ambToggle.textContent = ambienceOn ? 'Ambient ON' : 'Ambient OFF';
+  if(ambienceOn) startAmbience(); else stopAmbience();
+});
+
+// adjust volume
+volume.addEventListener('input', ()=>{
+  if(audioCtx){
+    const masterGain = audioCtx.destination; // can't directly access; instead scale existing gains
+    oscillatorNodes.forEach(obj=>{
+      if(obj.gain && obj.gain.gain) obj.gain.gain.value = 0.06 * Number(volume.value);
+    });
+  }
+});
+
+// scene speed affects particle animation-duration multiplier
+speed.addEventListener('input', ()=>{
+  const s = Number(speed.value);
+  document.querySelectorAll('.particle').forEach(p=>{
+    p.style.animationDuration = (10 / s) + 's';
+  });
+  pushLog(`Scene tempo adjusted (${s.toFixed(2)}x).`);
+});
+
+// theme toggles
+dayBtn.addEventListener('click', ()=>{ setTheme('day') });
+nightBtn.addEventListener('click', ()=>{ setTheme('night') });
+
+function setTheme(t){
+  if(t==='day'){
+    document.documentElement.style.setProperty('--bg1', '#dbeffd');
+    document.documentElement.style.setProperty('--bg2', '#c0e8ff');
+    sceneState.textContent = 'Moonlit';
+    dayBtn.classList.add('on'); nightBtn.classList.remove('on');
+    pushLog('Window softens into a gentle moonlit glow.');
+  } else {
+    document.documentElement.style.setProperty('--bg1', '#0f1720');
+    document.documentElement.style.setProperty('--bg2', '#122232');
+    sceneState.textContent = 'Deep Night';
+    nightBtn.classList.add('on'); dayBtn.classList.remove('on');
+    pushLog('Night deepens; stars whisper outside the window.');
+  }
+}
+
+// Reset
+document.getElementById('reset').addEventListener('click', ()=>{
+  setTheme('night');
+  applyMood('calm');
+  Array.from(moodButtons.children).forEach(b=>b.classList.remove('on'));
+  moodButtons.children[0].classList.add('on'); // calm
+  pushLog('Scene reset to default cozy settings.');
+});
+
+// Snapshot: create simplified snapshot (dataURL of SVG rectangle with text)
+snapshot.addEventListener('click', ()=>{
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700'>
+    <rect width='100%' height='100%' fill='#081226'/>
+    <text x='60' y='120' font-size='36' fill='#9ad3f5' font-family='Arial'>Isekai Cozy Room Snapshot</text>
+    <text x='60' y='170' font-size='18' fill='#cfeffc' font-family='Arial'>Mood: ${[...moodButtons.children].find(c=>c.classList.contains('on')).dataset.mood}</text>
+    <text x='60' y='210' font-size='14' fill='#cfeffc' font-family='Arial'>Characters: ${characters.map(c=>c.name).join(', ')}</text>
+  </svg>`;
+  const blob = new Blob([svg], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'isekai_snapshot.svg';
+  a.click();
+  URL.revokeObjectURL(url);
+  pushLog('Snapshot saved (SVG).');
+});
+
+// easter egg
+easter.addEventListener('click', ()=>{
+  pushLog('A tiny star appears above the lantern — someone made a wish.');
+  spawnParticles(36);
+});
+
+// keyboard shortcut: space toggles ambience
+window.addEventListener('keydown', (e)=>{
+  if(e.code==='Space'){
+    e.preventDefault();
+    ambToggle.click();
+  }
+});
+
+// initialize
+setTheme('night');
+applyMood('calm');
+startAmbience();
+pushLog('Welcome — the fictional friends gather in the cozy isekai room.');
+</script>
+</body>
+</html>

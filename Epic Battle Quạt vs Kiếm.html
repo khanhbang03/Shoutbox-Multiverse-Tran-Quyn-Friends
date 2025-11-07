@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmic Multiverse Network</title>
+<style>
+  body {margin:0; font-family:sans-serif; background:#000; color:#fff; overflow:hidden;}
+  header {background:#222; padding:10px; text-align:center; font-size:20px;}
+  canvas {display:block;}
+
+  /* Overlay scene */
+  .overlay {
+    position:absolute; top:0; left:0; right:0; bottom:0;
+    background:#f5f5f5; color:#000; display:none; overflow:auto;
+    padding:20px;
+  }
+  .card {background:#fff; border-radius:15px; box-shadow:0 4px 8px rgba(0,0,0,0.2); margin:15px auto; padding:20px; width:340px;}
+  .characters {display:flex; flex-wrap:wrap; gap:15px; justify-content:center;}
+  .char {background:#eee; border-radius:10px; padding:10px; width:140px; text-align:center;}
+  button {padding:10px 15px; margin:8px; background:#30475e; color:white; border:none; border-radius:8px; cursor:pointer;}
+  button:hover {background:#222;}
+  #log {background:#000; color:#0f0; padding:10px; height:150px; overflow:auto; font-family:monospace; border-radius:10px;}
+</style>
+</head>
+<body>
+<header>🌌 Cosmic Multiverse Network</header>
+<canvas id="universe"></canvas>
+
+<!-- Mini-game Trần Đỗ Quyên Quest -->
+<div class="overlay" id="doquyenGame">
+  <h2>⚔️ Trần Đỗ Quyên vs Sars Covi-2 🦠</h2>
+  <div class="card">
+    <h3>Nhân vật: Trần Đỗ Quyên</h3>
+    <div class="status" id="status">Phòng thủ: 10 | Kháng ngự: 5 | Đồ ăn mèo: 0</div>
+    <button onclick="buyStone()">Mua đá phong thủy 🪨</button>
+    <button onclick="buyArmor()">Mua áo giáp 🛡️</button>
+    <button onclick="feedCats()">Mua đồ ăn cho mèo 🐱</button>
+  </div>
+  <button onclick="backToUniverse()">⬅️ Quay lại Multiverse</button>
+</div>
+
+<!-- Epic Battle Scene -->
+<div class="overlay" id="battleScene">
+  <h2>🔥 Epic Battle: Quạt vs Kiếm 🔥</h2>
+  <div class="characters">
+    <div class="char"><b>Nguyễn Khánh Bằng</b><br>😫 Đau người</div>
+    <div class="char"><b>Trần Đỗ Quyên</b><br>💖 Thương xót</div>
+    <div class="char"><b>Nguyễn Đức Thiện</b><br>🌪️ Quạt khổng lồ</div>
+    <div class="char"><b>Shanks Tóc Đỏ</b><br>⚔️ Kiếm thần</div>
+    <div class="char"><b>Trần Khôi Nguyên</b><br>👅 Lưỡi hàn</div>
+  </div>
+  <div style="text-align:center; margin-top:15px;">
+    <button onclick="actionHeal()">💖 Quyên heal Bang</button>
+    <button onclick="actionFan()">🌪️ Thiện dùng Quạt</button>
+    <button onclick="actionSword()">⚔️ Shanks chém Quạt</button>
+    <button onclick="actionTongue()">👅 Khôi Nguyên hàn Quạt</button>
+  </div>
+  <div id="log"></div>
+  <button onclick="backToUniverse()">⬅️ Quay lại Multiverse</button>
+</div>
+
+<script>
+/* -------- Universe Map -------- */
+const canvas=document.getElementById("universe");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+class Node {
+  constructor(x,y,name,color){
+    this.x=x; this.y=y; this.name=name; this.color=color;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,25,0,Math.PI*2);
+    ctx.fillStyle=this.color;
+    ctx.fill();
+    ctx.strokeStyle="#fff";
+    ctx.stroke();
+    ctx.closePath();
+    ctx.fillStyle="#fff";
+    ctx.font="12px Arial";
+    ctx.textAlign="center";
+    ctx.fillText(this.name,this.x,this.y+40);
+  }
+}
+
+let nodes=[
+  new Node(200,200,"Cry Room","purple"),
+  new Node(400,150,"Shoutbox","orange"),
+  new Node(600,300,"Solar System","blue"),
+  new Node(800,200,"Trần Đỗ Quyên Quest","red"),
+  new Node(600,450,"Epic Battle","gold")
+];
+
+function drawUniverse(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  nodes.forEach(n=>n.draw());
+}
+drawUniverse();
+
+canvas.addEventListener("click",e=>{
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left;
+  const my=e.clientY-rect.top;
+  nodes.forEach(n=>{
+    let dx=mx-n.x, dy=my-n.y;
+    if(Math.sqrt(dx*dx+dy*dy)<25){
+      if(n.name==="Trần Đỗ Quyên Quest"){ enterScene("doquyenGame"); }
+      else if(n.name==="Epic Battle"){ enterScene("battleScene"); }
+      else if(n.name==="Cry Room"){ window.location.href = "./Shoutbox unverse season 8.html"; }
+      else if(n.name==="Shoutbox"){ window.location.href = "./Shoutbox universe season 7 (has solar system and multiverse).html"; }
+      else if(n.name==="Solar System"){ window.location.href = "./Shoutbox universe season 6 (has solar system).html"; }
+    }
+  });
+});
+
+/* ---- Mini-game Đỗ Quyên Quest ---- */
+let defense=10, resistance=5, catFood=0;
+function updateStatus(){
+  document.getElementById('status').textContent=
+    `Phòng thủ: ${defense} | Kháng ngự: ${resistance} | Đồ ăn mèo: ${catFood}`;
+}
+function buyStone(){resistance+=5;alert('Đá phong thủy mua thành công!');updateStatus();}
+function buyArmor(){defense+=10;alert('Áo giáp mua thành công!');updateStatus();}
+function feedCats(){catFood+=10;alert('Bạn đã mua đồ ăn cho 10 con mèo 🐱!');updateStatus();}
+
+/* ---- Epic Battle Scene ---- */
+function log(msg){
+  let box=document.getElementById("log");
+  box.innerHTML+="<div>> "+msg+"</div>";
+  box.scrollTop=box.scrollHeight;
+}
+function actionHeal(){ log("Trần Đỗ Quyên dùng kỹ năng Thương Xót để hồi máu cho Nguyễn Khánh Bằng 💖"); }
+function actionFan(){ log("Nguyễn Đức Thiện vung Quạt khổng lồ 🌪️ để chặn buff!"); }
+function actionSword(){ log("Shanks Tóc Đỏ rút Kiếm Thần ⚔️ và chém đôi cây quạt!"); }
+function actionTongue(){ log("Trần Khôi Nguyên dùng Lưỡi Hàn 👅 để làm liền cây quạt lại!"); }
+
+/* ---- Navigation ---- */
+function enterScene(id){
+  document.querySelectorAll(".overlay").forEach(o=>o.style.display="none");
+  document.getElementById(id).style.display="block";
+  canvas.style.display="none";
+}
+function backToUniverse(){
+  document.querySelectorAll(".overlay").forEach(o=>o.style.display="none");
+  canvas.style.display="block";
+  drawUniverse();
+}
+</script>
+</body>
+</html>
